@@ -1,0 +1,780 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrAppRegistration:
+    Properties:
+      Fill: =BrandTheme.Background
+      OnVisible: |-
+        =Set(gblConfig, LookUp('PPMF | Configurations', Name = "Default"));
+        If(IsBlank(gblConfig), Set(gblConfig, Patch('PPMF | Configurations', Defaults('PPMF | Configurations'), {Name: "Default"})));
+        Reset(arTxtTenant); Reset(arTxtClient)
+    Children:
+      - arContent:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Background
+            Height: =Parent.Height - 48
+            Width: =Parent.Width - If(varNavCollapsed, 56, 232)
+            X: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - arlblPageTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.Text
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: ="Microsoft Graph connection"
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =24
+            - arlblPageSub:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Connect PPMF to the Microsoft Entra app it uses for Microsoft Graph."
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =60
+            - arForm:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =360
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =(Parent.Width - 64 - 16) * 0.58
+                  X: =32
+                  Y: =100
+                Children:
+                  - arFormTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Microsoft Entra app registration"
+                        Width: =Parent.Width - 180
+                        X: =24
+                        Y: =20
+                  - arPilState:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(!IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), BrandTheme.SuccessText, BrandTheme.WarningText)
+                        Fill: =If(!IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), BrandTheme.SuccessLight, BrandTheme.WarningLight)
+                        Font: =BrandTheme.FontBody
+                        Height: =22
+                        HoverColor: =If(!IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), BrandTheme.SuccessText, BrandTheme.WarningText)
+                        HoverFill: =If(!IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), BrandTheme.SuccessLight, BrandTheme.WarningLight)
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PressedColor: =If(!IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), BrandTheme.SuccessText, BrandTheme.WarningText)
+                        PressedFill: =If(!IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), BrandTheme.SuccessLight, BrandTheme.WarningLight)
+                        RadiusBottomLeft: =11
+                        RadiusBottomRight: =11
+                        RadiusTopLeft: =11
+                        RadiusTopRight: =11
+                        Size: =9
+                        Text: =If(!IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), "Configured", "Not configured")
+                        Width: =112
+                        X: =Parent.Width - 24 - 112
+                        Y: =21
+                  - arFormSub:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="The app PPMF uses to call Microsoft Graph for credential and password checks."
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =46
+                  - arLblTenant:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Directory (tenant) ID *"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =88
+                  - arTxtTenant:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Directory (tenant) ID"
+                        BorderColor: =If(!IsBlank(arTxtTenant.Text) && !IsMatch(Trim(arTxtTenant.Text), "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"), BrandTheme.Accent, BrandTheme.BorderStrong)
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =gblConfig.'Tenant ID'
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Courier New'
+                        Height: =32
+                        HintText: ="00000000-0000-0000-0000-000000000000"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =112
+                  - arLblTenantErr:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Accent
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: ="Enter a GUID, like 72f988bf-86f1-41af-91ab-2d7cd011db47."
+                        Visible: =!IsBlank(arTxtTenant.Text) && !IsMatch(Trim(arTxtTenant.Text), "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =146
+                  - arLblClient:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Application (client) ID *"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =172
+                  - arTxtClient:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Application (client) ID"
+                        BorderColor: =If(!IsBlank(arTxtClient.Text) && !IsMatch(Trim(arTxtClient.Text), "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"), BrandTheme.Accent, BrandTheme.BorderStrong)
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =gblConfig.'App Client ID'
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Courier New'
+                        Height: =32
+                        HintText: ="00000000-0000-0000-0000-000000000000"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =196
+                  - arLblClientErr:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Accent
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: ="Enter a GUID, like 1950a258-227b-4e31-a9cf-717495945fc2."
+                        Visible: =!IsBlank(arTxtClient.Text) && !IsMatch(Trim(arTxtClient.Text), "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =230
+                  - arFormSep:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Border
+                        Height: =1
+                        Width: =Parent.Width
+                        Y: =280
+                  - arBtnSave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.Primary
+                        BorderThickness: =0
+                        Color: =BrandTheme.White
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        DisplayMode: =If(IsBlank(Trim(arTxtTenant.Text)) || IsBlank(Trim(arTxtClient.Text)) || !IsBlank(arTxtTenant.Text) && !IsMatch(Trim(arTxtTenant.Text), "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$") || !IsBlank(arTxtClient.Text) && !IsMatch(Trim(arTxtClient.Text), "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$") || (Lower(Trim(arTxtTenant.Text)) = gblConfig.'Tenant ID' && Lower(Trim(arTxtClient.Text)) = gblConfig.'App Client ID'), DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =BrandTheme.Primary
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverColor: =BrandTheme.White
+                        HoverFill: =BrandTheme.PrimaryHover
+                        OnSelect: |-
+                          =Set(gblConfig, Patch('PPMF | Configurations', gblConfig, {'Tenant ID': Lower(Trim(arTxtTenant.Text)), 'App Client ID': Lower(Trim(arTxtClient.Text))}));
+                          If(IsEmpty(Errors('PPMF | Configurations')), Notify("App registration saved.", NotificationType.Success, 3000), Notify("Couldn't save: " & First(Errors('PPMF | Configurations')).Message, NotificationType.Error))
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedColor: =BrandTheme.White
+                        PressedFill: =BrandTheme.PrimaryDark
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Save"
+                        Width: =96
+                        X: =24
+                        Y: =304
+                  - arBtnOpen:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        Fill: =BrandTheme.White
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverBorderColor: =BrandTheme.BorderStrong
+                        HoverColor: =BrandTheme.Text
+                        HoverFill: =BrandTheme.Neutral
+                        OnSelect: =Launch(If(IsBlank(gblConfig.'App Client ID'), "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade", "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/Overview/appId/" & gblConfig.'App Client ID'))
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedBorderColor: =BrandTheme.BorderStrong
+                        PressedColor: =BrandTheme.Text
+                        PressedFill: =BrandTheme.NeutralPressed
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Open in Entra admin center"
+                        Width: =216
+                        X: =128
+                        Y: =304
+                  - arLblModified:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: =If(IsBlank(gblConfig.'Modified On'), "", "Last updated " & Text(gblConfig.'Modified On', "mmm d, yyyy h:mm AM/PM"))
+                        Width: =Parent.Width - 376
+                        X: =352
+                        Y: =304
+            - arHelp:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =360
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =Parent.Width - 64 - 16 - (Parent.Width - 64 - 16) * 0.58
+                  X: =32 + (Parent.Width - 64 - 16) * 0.58 + 16
+                  Y: =100
+                Children:
+                  - arHelpTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Where to find these values"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =20
+                  - arStep1Num:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =BrandTheme.Primary
+                        Fill: =BrandTheme.PrimaryLight
+                        Font: =BrandTheme.FontBody
+                        Height: =24
+                        HoverColor: =BrandTheme.Primary
+                        HoverFill: =BrandTheme.PrimaryLight
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PressedColor: =BrandTheme.Primary
+                        PressedFill: =BrandTheme.PrimaryLight
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =9
+                        Text: ="1"
+                        Width: =24
+                        X: =24
+                        Y: =64
+                  - arStep1Text:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Sign in to the Microsoft Entra admin center and go to App registrations."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 84
+                        X: =60
+                        Y: =62
+                  - arStep2Num:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =BrandTheme.Primary
+                        Fill: =BrandTheme.PrimaryLight
+                        Font: =BrandTheme.FontBody
+                        Height: =24
+                        HoverColor: =BrandTheme.Primary
+                        HoverFill: =BrandTheme.PrimaryLight
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PressedColor: =BrandTheme.Primary
+                        PressedFill: =BrandTheme.PrimaryLight
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =9
+                        Text: ="2"
+                        Width: =24
+                        X: =24
+                        Y: =120
+                  - arStep2Text:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Open the app registration PPMF uses, or create one."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 84
+                        X: =60
+                        Y: =118
+                  - arStep3Num:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =BrandTheme.Primary
+                        Fill: =BrandTheme.PrimaryLight
+                        Font: =BrandTheme.FontBody
+                        Height: =24
+                        HoverColor: =BrandTheme.Primary
+                        HoverFill: =BrandTheme.PrimaryLight
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PressedColor: =BrandTheme.Primary
+                        PressedFill: =BrandTheme.PrimaryLight
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =9
+                        Text: ="3"
+                        Width: =24
+                        X: =24
+                        Y: =176
+                  - arStep3Text:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="On Overview, copy the Directory (tenant) ID and the Application (client) ID."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 84
+                        X: =60
+                        Y: =174
+                  - arStep4Num:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =BrandTheme.Primary
+                        Fill: =BrandTheme.PrimaryLight
+                        Font: =BrandTheme.FontBody
+                        Height: =24
+                        HoverColor: =BrandTheme.Primary
+                        HoverFill: =BrandTheme.PrimaryLight
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PressedColor: =BrandTheme.Primary
+                        PressedFill: =BrandTheme.PrimaryLight
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =9
+                        Text: ="4"
+                        Width: =24
+                        X: =24
+                        Y: =232
+                  - arStep4Text:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Grant the Microsoft Graph application permissions the monitors need, then grant admin consent."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 84
+                        X: =60
+                        Y: =230
+                  - arSecretNote:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Primary
+                        Fill: =BrandTheme.PrimaryLight
+                        Font: =BrandTheme.FontBody
+                        Height: =56
+                        PaddingBottom: =8
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PaddingTop: =8
+                        Size: =9.75
+                        Text: ="PPMF never stores client secrets or certificates here. Keep them in the HTTP with Microsoft Entra ID connection."
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =288
+            - arBtnBack:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorFade(Self.Fill, -15%)
+                  BorderThickness: =1
+                  Color: =BrandTheme.Primary
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  Fill: =Color.White
+                  Font: =arlblPageTitle.Font
+                  Height: =32
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =BrandTheme.PrimaryDark
+                  HoverFill: =BrandTheme.PrimaryLight
+                  OnSelect: =Navigate(scrConfiguration, ScreenTransition.None)
+                  PressedBorderColor: =Self.Fill
+                  PressedColor: =Self.Fill
+                  PressedFill: =Self.Color
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =10.5
+                  Text: ="Back to Configuration"
+                  Width: =180
+                  X: =Parent.Width - Self.Width - 32
+                  Y: =28
+      - arNav:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.White
+            Height: =Parent.Height - 48
+            Width: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - argalNav:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Navigation"
+                  Fill: =RGBA(0,0,0,0)
+                  Height: =220
+                  Items: |-
+                    =Table({Key: "home", Label: "Home", Icon: Icon.Home}, {Key: "config", Label: "Configuration", Icon: Icon.Settings}, {Key: "sa", Label: "Service accounts", Icon: Icon.People}, {Key: "apps", Label: "App registrations", Icon: Icon.DetailList}, {Key: "subs", Label: "Subscriptions", Icon: Icon.Bell})
+                  OnSelect: =Switch(ThisItem.Key, "home", Navigate(scrHome, ScreenTransition.None), "config", Navigate(scrConfiguration, ScreenTransition.None), "sa", Navigate(scrServiceAccounts, ScreenTransition.None), "apps", Navigate(scrMonitoredApps, ScreenTransition.None), "subs", Navigate(scrSubscriptions, ScreenTransition.None))
+                  ShowScrollbar: =false
+                  TabIndex: '=0   '
+                  TemplateFill: =RGBA(0,0,0,0)
+                  TemplateSize: =44
+                  Width: =Parent.Width - 1
+                  Y: =12
+                Children:
+                  - arbtnNavBg:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        DisabledFill: =Self.Fill
+                        DisplayMode: =DisplayMode.View
+                        Fill: =If(ThisItem.Key = "config", BrandTheme.PrimaryLight, RGBA(0,0,0,0))
+                        HoverFill: =Self.Fill
+                        PressedFill: =Self.Fill
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+                  - arrecNavSel:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Accent
+                        Height: =20
+                        Visible: =ThisItem.Key = "config"
+                        Width: =3
+                        X: =8
+                        Y: =12
+                  - aricoNav:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =If(ThisItem.Key = "config", BrandTheme.Primary, BrandTheme.TextSecondary)
+                        Height: =20
+                        Icon: =ThisItem.Icon
+                        Width: =20
+                        X: =20
+                        Y: =12
+                  - arlblNav:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.Key = "config", BrandTheme.Primary, BrandTheme.Text)
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =If(ThisItem.Key = "config", FontWeight.Semibold, FontWeight.Normal)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =ThisItem.Label
+                        Visible: =!varNavCollapsed
+                        Width: =Parent.TemplateWidth - 68
+                        X: =52
+                        Y: =2
+                  - arbtnNavItem:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        HoverFill: =RGBA(0, 40, 104, 0.06)
+                        OnSelect: =Select(Parent)
+                        PressedFill: =RGBA(0, 40, 104, 0.12)
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Tooltip: =ThisItem.Label
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+            - arrecNavDivider:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Border
+                  Height: =Parent.Height
+                  Width: =1
+                  X: =Parent.Width - 1
+            - arlblVersion:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =9
+                  Text: ="PPMF v1.1.0"
+                  Visible: =!varNavCollapsed
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =Parent.Height - 40
+      - arTopBar:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Primary
+            Height: =48
+            Width: =Parent.Width
+          Children:
+            - aricoMenu:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Toggle navigation"
+                  Color: =BrandTheme.White
+                  FocusedBorderColor: =BrandTheme.Primary
+                  Height: =20
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(varNavCollapsed, !varNavCollapsed)
+                  TabIndex: =0
+                  Tooltip: ="Collapse or expand navigation"
+                  Width: =20
+                  X: =18
+                  Y: =14
+            - arlblBrand:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Bold
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="PPMF"
+                  Width: =52
+                  X: =56
+            - arrecBrandSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorFade(BrandTheme.White, 60%)
+                  Height: =16
+                  Width: =1
+                  X: =110
+                  Y: =16
+            - arlblProduct:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorFade(BrandTheme.White, 10%)
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Power Platform Monitoring Framework"
+                  Width: =360
+                  X: =122
+            - arlblUser:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: =User().FullName
+                  Width: =280
+                  X: =Parent.Width - 64 - 280
+            - arbtnAvatar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =BrandTheme.White
+                  Fill: =BrandTheme.Accent
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverColor: =BrandTheme.White
+                  HoverFill: =BrandTheme.Accent
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PressedColor: =BrandTheme.White
+                  PressedFill: =BrandTheme.Accent
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =9
+                  Text: =Upper(Left(User().FullName, 1) & Mid(User().FullName, Find(" ", User().FullName & " ") + 1, 1))
+                  Width: =32
+                  X: =Parent.Width - 52
+                  Y: =8
+            - arrecTopAccent:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Accent
+                  Height: =3
+                  Width: =Parent.Width
+                  Y: =45

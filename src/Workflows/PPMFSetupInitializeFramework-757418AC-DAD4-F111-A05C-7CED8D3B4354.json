@@ -1,0 +1,261 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps-1": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ppmf_sharedcommondataserviceforapps_0b9dc"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "acc072ee-59af-489e-adda-cd8612749cdf"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "title": "AdminEmail",
+                  "type": "string",
+                  "format": "email",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter an e-mail address",
+                  "x-ms-content-hint": "EMAIL"
+                },
+                "email_1": {
+                  "title": "NotificationEmail",
+                  "type": "string",
+                  "format": "email",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter an e-mail address",
+                  "x-ms-content-hint": "EMAIL"
+                },
+                "text": {
+                  "description": "Please enter your input",
+                  "title": "SiteUrl",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_1": {
+                  "description": "Please enter your input",
+                  "title": "FrameworkVersion",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_2": {
+                  "description": "Please enter your input",
+                  "title": "Operation",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true,
+                  "enum": [
+                    "Install",
+                    "Validate",
+                    "Repair"
+                  ]
+                }
+              },
+              "required": [
+                "email",
+                "email_1",
+                "text",
+                "text_1",
+                "text_2"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Respond_to_a_Power_App_or_flow": {
+          "runAfter": {
+            "Missing_email_templates": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "29b79526-465e-426d-bb21-2c3b3d7e3131"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "title": "status",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "message": {
+                  "title": "message",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "frameworkstatus": {
+                  "title": "frameworkStatus",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "listscreated": {
+                  "title": "listsCreated",
+                  "x-ms-dynamically-added": true,
+                  "type": "number"
+                },
+                "listsvalidated": {
+                  "title": "listsValidated",
+                  "x-ms-dynamically-added": true,
+                  "type": "number"
+                },
+                "errors": {
+                  "title": "errors",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "detailsjson": {
+                  "title": "detailsJson",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {
+              "status": "@{if(empty(body('Missing_email_templates')), 'Succeeded', 'Attention')}",
+              "message": "@{concat('Operation: ', triggerBody()?['text_2'], '. Configuration: ', if(empty(outputs('Get_configuration')?['body/value']), if(equals(triggerBody()?['text_2'], 'Validate'), 'missing', 'created'), 'found'), '. Environment inventory refreshed. Missing email templates: ', if(empty(body('Missing_email_templates')), 'none', join(body('Missing_email_templates'), ', ')), '.')}",
+              "frameworkstatus": "@{if(and(empty(body('Missing_email_templates')), or(not(empty(outputs('Get_configuration')?['body/value'])), not(equals(triggerBody()?['text_2'], 'Validate')))), 'Ready', 'Incomplete')}",
+              "listscreated": "@if(and(empty(outputs('Get_configuration')?['body/value']), not(equals(triggerBody()?['text_2'], 'Validate'))), 1, 0)",
+              "listsvalidated": "@sub(4, length(body('Missing_email_templates')))",
+              "errors": "@{if(empty(body('Missing_email_templates')), '', concat('Missing email templates: ', join(body('Missing_email_templates'), ', ')))}",
+              "detailsjson": "@{string(body('Missing_email_templates'))}"
+            }
+          }
+        },
+        "Get_configuration": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "ppmf_configs",
+              "$select": "ppmf_configid,ppmf_adminemails",
+              "$top": 1
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps-1"
+            }
+          }
+        },
+        "If_configuration_missing_and_not_Validate": {
+          "actions": {
+            "Create_configuration": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "ppmf_configs",
+                  "item/ppmf_adminemails": "@if(equals(toLower(triggerBody()?['email']), toLower(triggerBody()?['email_1'])), triggerBody()?['email'], concat(triggerBody()?['email'], ';', triggerBody()?['email_1']))",
+                  "item/ppmf_name": "Default"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps-1"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Get_configuration": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@and(empty(outputs('Get_configuration')?['body/value']), not(equals(triggerBody()?['text_2'], 'Validate')))",
+                  "@true"
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        },
+        "Refresh_environment_inventory": {
+          "runAfter": {
+            "If_configuration_missing_and_not_Validate": [
+              "Succeeded"
+            ]
+          },
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "ad0db97d-24e6-f111-84e9-7ced8d3b4354"
+            }
+          }
+        },
+        "Get_email_templates": {
+          "runAfter": {
+            "Refresh_environment_inventory": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "ppmf_emailtemplateses",
+              "$select": "ppmf_name"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps-1"
+            }
+          }
+        },
+        "Missing_email_templates": {
+          "runAfter": {
+            "Get_email_templates": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@createArray('AppSecretExpiring', 'FlowFailures', 'ServiceAccountPasswordExpiring', 'SolutionDeletion')",
+            "where": "@equals(contains(string(outputs('Get_email_templates')?['body/value']), concat('\"ppmf_name\":\"', item(), '\"')),false)"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

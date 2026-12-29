@@ -1,0 +1,1212 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrMonitoredApps:
+    Properties:
+      Fill: =BrandTheme.Background
+      OnVisible: =Set(varARPanel, false); Set(varARDelete, Blank()); Refresh('PPMF | App Registrations')
+    Children:
+      - saTopBar_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Primary
+            Height: =48
+            Width: =Parent.Width
+          Children:
+            - salblBrand_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Bold
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="PPMF"
+                  Width: =52
+                  X: =56
+            - salblProduct_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorFade(BrandTheme.White, 10%)
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Power Platform Monitoring Framework"
+                  Width: =360
+                  X: =122
+            - salblUser_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: =User().FullName
+                  Width: =280
+                  X: =Parent.Width - 64 - 280
+            - sabtnAvatar_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =BrandTheme.White
+                  Fill: =BrandTheme.Accent
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverColor: =BrandTheme.White
+                  HoverFill: =BrandTheme.Accent
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PressedColor: =BrandTheme.White
+                  PressedFill: =BrandTheme.Accent
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =9
+                  Text: =Upper(Left(User().FullName, 1) & Mid(User().FullName, Find(" ", User().FullName & " ") + 1, 1))
+                  Width: =32
+                  X: =Parent.Width - 52
+                  Y: =8
+            - saicoMenu_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Toggle navigation"
+                  Color: =BrandTheme.White
+                  FocusedBorderColor: =BrandTheme.Primary
+                  Height: =20
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(varNavCollapsed, !varNavCollapsed)
+                  TabIndex: =0
+                  Tooltip: ="Collapse or expand navigation"
+                  Width: =20
+                  X: =18
+                  Y: =14
+            - sarecBrandSep_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorFade(BrandTheme.White, 60%)
+                  Height: =16
+                  Width: =1
+                  X: =110
+                  Y: =16
+            - sarecTopAccent_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Accent
+                  Height: =3
+                  Width: =Parent.Width
+                  Y: =45
+      - saNav_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.White
+            Height: =Parent.Height - 48
+            Width: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - sarecNavDivider_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Border
+                  Height: =Parent.Height
+                  Width: =1
+                  X: =Parent.Width - 1
+            - sagalNav_1:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Navigation"
+                  Fill: =RGBA(0,0,0,0)
+                  Height: =264
+                  Items: |-
+                    =Table({Key: "home", Label: "Home", Icon: Icon.Home}, {Key: "config", Label: "Configuration", Icon: Icon.Settings}, {Key: "sa", Label: "Service accounts", Icon: Icon.People}, {Key: "apps", Label: "App registrations", Icon: Icon.DetailList}, {Key: "subs", Label: "Subscriptions", Icon: Icon.Bell})
+                  OnSelect: =Switch(ThisItem.Key, "home", Navigate(scrHome, ScreenTransition.None), "config", Navigate(scrConfiguration, ScreenTransition.None), "sa", Navigate(scrServiceAccounts, ScreenTransition.None), "apps", Navigate(scrMonitoredApps, ScreenTransition.None), "subs", Navigate(scrSubscriptions, ScreenTransition.None), "app", Navigate(scrAppRegistration, ScreenTransition.None))
+                  ShowScrollbar: =false
+                  TabIndex: '=0   '
+                  TemplateFill: =RGBA(0,0,0,0)
+                  TemplateSize: =44
+                  Width: =Parent.Width - 1
+                  Y: =12
+                Children:
+                  - sabtnNavBg_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        DisabledFill: =Self.Fill
+                        DisplayMode: =DisplayMode.View
+                        Fill: =If(ThisItem.Key = "apps", BrandTheme.PrimaryLight, RGBA(0,0,0,0))
+                        HoverFill: =Self.Fill
+                        PressedFill: =Self.Fill
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+                  - salblNav_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.Key = "apps", BrandTheme.Primary, BrandTheme.Text)
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =If(ThisItem.Key = "apps", FontWeight.Semibold, FontWeight.Normal)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =ThisItem.Label
+                        Visible: =!varNavCollapsed
+                        Width: =Parent.TemplateWidth - 68
+                        X: =52
+                        Y: =2
+                  - sarecNavSel_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Accent
+                        Height: =20
+                        Visible: =ThisItem.Key = "apps"
+                        Width: =3
+                        X: =8
+                        Y: =12
+                  - saicoNav_1:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =If(ThisItem.Key = "apps", BrandTheme.Primary, BrandTheme.TextSecondary)
+                        Height: =20
+                        Icon: =ThisItem.Icon
+                        Width: =20
+                        X: =20
+                        Y: =12
+                  - sabtnNavItem_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        HoverFill: =RGBA(0, 40, 104, 0.06)
+                        OnSelect: =Select(Parent)
+                        PressedFill: =RGBA(0, 40, 104, 0.12)
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Tooltip: =ThisItem.Label
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+            - salblVersion_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =9
+                  Text: ="PPMF v1.1.0"
+                  Visible: =!varNavCollapsed
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =Parent.Height - 40
+      - saContent_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Background
+            Height: =Parent.Height - 48
+            Width: =Parent.Width - If(varNavCollapsed, 56, 232)
+            X: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - salblPageTitle_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.Text
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: ="App registrations"
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =24
+            - saBtnAdd_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =BrandTheme.Primary
+                  BorderThickness: =0
+                  Color: =BrandTheme.White
+                  DisabledBorderColor: =BrandTheme.Disabled
+                  DisabledColor: =BrandTheme.TextDisabled
+                  DisabledFill: =BrandTheme.Disabled
+                  Fill: =BrandTheme.Primary
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverColor: =BrandTheme.White
+                  HoverFill: =BrandTheme.PrimaryHover
+                  OnSelect: =Set(varAREdit, Blank()); Set(varARPanel, true); Reset(saTxtName_1); Reset(saTxtUpn_1); Reset(saTxtPurpose_1); Reset(saTxtWarn_1); Reset(saTxtNotify_1); Reset(saTglPanelEnabled_1)
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PressedColor: =BrandTheme.White
+                  PressedFill: =BrandTheme.PrimaryDark
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =10.5
+                  Text: ="+  Add app registration"
+                  Width: =196
+                  X: =Parent.Width - 32 - 196
+                  Y: =32
+            - salblPageSub_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="App registrations whose secrets and certificates PPMF watches."
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =60
+            - saList_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =Parent.Height - 132
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =Parent.Width - 64
+                  X: =32
+                  Y: =100
+                Children:
+                  - saListTitle_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="App registrations"
+                        Width: =Parent.Width - 360
+                        X: =24
+                        Y: =20
+                  - saTxtSearch_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Search app registrations"
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =""
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HintText: ="Search app registrations"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =280
+                        X: =Parent.Width - 24 - 280
+                        Y: =24
+                  - saIcoSearch_1:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Height: =14
+                        Icon: =Icon.Search
+                        Width: =14
+                        X: =Parent.Width - 24 - 28
+                        Y: =33
+                  - saListSub_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: =saGal_1.AllItemsCount & " app registration(s). PPMF warns the owners before a secret or certificate expires."
+                        Width: =Parent.Width - 360
+                        X: =24
+                        Y: =46
+                  - saHead_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Neutral
+                        Height: =36
+                        Width: =Parent.Width
+                        Y: =80
+                  - saHd0_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="APP REGISTRATION"
+                        Width: =(Parent.Width - 48) * 0.28 - 16
+                        X: =24
+                        Y: =80
+                  - saHd1_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="PURPOSE / OWNER"
+                        Width: =(Parent.Width - 48) * 0.20 - 16
+                        X: =24 + (Parent.Width - 48) * 0.28
+                        Y: =80
+                  - saHd2_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="SECRET EXPIRES"
+                        Width: =(Parent.Width - 48) * 0.15 - 16
+                        X: =24 + (Parent.Width - 48) * 0.48
+                        Y: =80
+                  - saHd3_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="STATUS"
+                        Width: =(Parent.Width - 48) * 0.13 - 16
+                        X: =24 + (Parent.Width - 48) * 0.63
+                        Y: =80
+                  - saHd4_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="WARN (DAYS)"
+                        Width: =(Parent.Width - 48) * 0.09 - 16
+                        X: =24 + (Parent.Width - 48) * 0.76
+                        Y: =80
+                  - saHd5_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="MONITORING"
+                        Width: =(Parent.Width - 48) * 0.09 - 16
+                        X: =24 + (Parent.Width - 48) * 0.85
+                        Y: =80
+                  - saGal_1:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AccessibleLabel: ="Service accounts"
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =Parent.Height - 124
+                        Items: =Sort(Filter('PPMF | App Registrations', IsBlank(saTxtSearch_1.Text) || saTxtSearch_1.Text in 'App Name' || saTxtSearch_1.Text in 'Client ID' || saTxtSearch_1.Text in Purpose), 'App Name')
+                        TabIndex: '=0   '
+                        TemplateFill: =RGBA(0,0,0,0)
+                        TemplateSize: =60
+                        Width: =Parent.Width
+                        Y: =116
+                      Children:
+                        - saLblPurpose_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Font: =BrandTheme.FontBody
+                              Height: =60
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.75
+                              Text: |-
+                                =With({o: Filter(Split(ThisItem.'Notify Emails', ";"), !IsBlank(Trim(Value)))}, If(IsBlank(ThisItem.Purpose), "", ThisItem.Purpose & Char(10)) & If(IsEmpty(o), "No owner", Trim(First(o).Value) & If(CountRows(o) > 1, " +" & (CountRows(o) - 1), "")))
+                              Tooltip: =ThisItem.'Notify Emails'
+                              Width: =(Parent.TemplateWidth - 48) * 0.20 - 16
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.28
+                        - saLblExpires_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              Height: =60
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.75
+                              Text: =If(IsBlank(ThisItem.'Next Expiry'), "—", Text(ThisItem.'Next Expiry', "mmm d, yyyy"))
+                              Width: =(Parent.TemplateWidth - 48) * 0.15 - 16
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.48
+                        - saLblWarn_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              Height: =60
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.75
+                              Text: =Coalesce(ThisItem.'Warning Days', 7)
+                              Width: =(Parent.TemplateWidth - 48) * 0.09 - 16
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.76
+                        - saLblName_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              FontWeight: =FontWeight.Semibold
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10.5
+                              Text: =ThisItem.'App Name'
+                              Width: =(Parent.TemplateWidth - 48) * 0.28 - 16
+                              X: =24
+                              Y: =9
+                        - saTglEnabled_1:
+                            Control: Classic/Toggle@2.1.0
+                            Properties:
+                              AccessibleLabel: ="Monitor " & ThisItem.'App Name'
+                              Color: =BrandTheme.Text
+                              Default: =ThisItem.Enabled
+                              FalseFill: =BrandTheme.BorderStrong
+                              FocusedBorderColor: =BrandTheme.Primary
+                              Font: =BrandTheme.FontBody
+                              HandleFill: =BrandTheme.White
+                              Height: =24
+                              OnChange: |-
+                                =If(Self.Value <> ThisItem.Enabled, Patch('PPMF | App Registrations', ThisItem, {Enabled: Self.Value}); If(IsEmpty(Errors('PPMF | App Registrations')), Notify(ThisItem.'App Name' & If(Self.Value, " will be monitored.", " won't be monitored."), NotificationType.Success, 2500), Notify("Couldn't update: " & First(Errors('PPMF | App Registrations')).Message, NotificationType.Error); Reset(Self)))
+                              Size: =9.75
+                              TrueFill: =BrandTheme.Primary
+                              Width: =84
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.85
+                              Y: =18
+                        - saPilStatus_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: |-
+                                =With({d: DateDiff(Today(), ThisItem.'Next Expiry', TimeUnit.Days)}, If(IsBlank(ThisItem.'Next Expiry'), BrandTheme.TextSecondary, d < 0, BrandTheme.Accent, d <= Coalesce(ThisItem.'Warning Days', 7), BrandTheme.WarningText, BrandTheme.SuccessText))
+                              Fill: |-
+                                =With({d: DateDiff(Today(), ThisItem.'Next Expiry', TimeUnit.Days)}, If(IsBlank(ThisItem.'Next Expiry'), BrandTheme.Neutral, d < 0, BrandTheme.AccentLight, d <= Coalesce(ThisItem.'Warning Days', 7), BrandTheme.WarningLight, BrandTheme.SuccessLight))
+                              Font: =BrandTheme.FontBody
+                              Height: =22
+                              HoverColor: =Self.Color
+                              HoverFill: =Self.Fill
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              PressedFill: =Self.Fill
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              Size: =9
+                              Text: |-
+                                =With({d: DateDiff(Today(), ThisItem.'Next Expiry', TimeUnit.Days)}, If(IsBlank(ThisItem.'Next Expiry'), If(ThisItem.'Last Check Status' = "No secrets or certificates", "No secrets", Coalesce(ThisItem.'Last Check Status', "Not checked")), d < 0, "Expired", d = 0, "Expires today", d & If(d = 1, " day left", " days left")))
+                              Width: =104
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.63
+                              Y: =19
+                        - saIcoEdit_1:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: ="Edit " & ThisItem.'App Name'
+                              Color: =BrandTheme.Primary
+                              FocusedBorderColor: =BrandTheme.Primary
+                              Height: =20
+                              Icon: =Icon.Edit
+                              OnSelect: =Set(varAREdit, ThisItem); Set(varARPanel, true); Reset(saTxtName_1); Reset(saTxtUpn_1); Reset(saTxtPurpose_1); Reset(saTxtWarn_1); Reset(saTxtNotify_1); Reset(saTglPanelEnabled_1)
+                              PaddingBottom: =1
+                              PaddingLeft: =1
+                              PaddingRight: =1
+                              PaddingTop: =1
+                              TabIndex: =0
+                              Tooltip: ="Edit"
+                              Width: =20
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.94
+                              Y: =20
+                        - saIcoDelete_1:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: ="Remove " & ThisItem.'App Name'
+                              Color: =BrandTheme.Accent
+                              FocusedBorderColor: =BrandTheme.Primary
+                              Height: =20
+                              Icon: =Icon.Trash
+                              OnSelect: =Set(varARDelete, ThisItem)
+                              PaddingBottom: =1
+                              PaddingLeft: =1
+                              PaddingRight: =1
+                              PaddingTop: =1
+                              TabIndex: =0
+                              Tooltip: ="Remove"
+                              Width: =20
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.94 + 32
+                              Y: =20
+                        - saLblUpn_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Font: =BrandTheme.FontBody
+                              Height: =18
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =ThisItem.'Client ID'
+                              Width: =(Parent.TemplateWidth - 48) * 0.28 - 16
+                              X: =24
+                              Y: =31
+                        - saRecSep_1:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =BrandTheme.Border
+                              Height: =1
+                              Width: =Parent.TemplateWidth - 48
+                              X: =24
+                              Y: =59
+                  - saLblEmpty_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =If(IsBlank(saTxtSearch_1.Text), "No app registrations yet. Select Add app registration to start monitoring one.", "No app registrations match your search.")
+                        Visible: =IsEmpty(saGal_1.AllItems)
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =140
+      - saPanelOvl_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =RGBA(0,0,0,0)
+            Height: =Parent.Height
+            Visible: =varARPanel
+            Width: =Parent.Width
+          Children:
+            - saPanelScrim_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(0, 0, 0, 0.4)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - saPanel_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  DropShadow: =DropShadow.ExtraBold
+                  Fill: =BrandTheme.White
+                  Height: =Parent.Height
+                  Width: =440
+                  X: =Parent.Width - 440
+                Children:
+                  - saPnlTitle_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: =If(IsBlank(varAREdit), "Add app registration", "Edit app registration")
+                        Width: =Parent.Width - 88
+                        X: =24
+                        Y: =24
+                  - saPnlClose_1:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Close panel"
+                        Color: =BrandTheme.TextSecondary
+                        FocusedBorderColor: =BrandTheme.Primary
+                        Height: =16
+                        Icon: =Icon.Cancel
+                        OnSelect: =Set(varARPanel, false)
+                        TabIndex: =0
+                        Tooltip: ="Close"
+                        Width: =16
+                        X: =Parent.Width - 24 - 16
+                        Y: =30
+                  - saPnlSub_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="PPMF reads expiry dates from Microsoft Entra ID and alerts the people below. It never stores secret values."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =56
+                  - saFldName_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="App name *"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =96
+                  - saTxtName_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="App name"
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =varAREdit.'App Name'
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HintText: ="PPMF Graph reader"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =120
+                  - saFldUpn_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Application (client) ID *"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =172
+                  - saTxtUpn_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Application client ID"
+                        BorderColor: =If(!IsBlank(saTxtUpn_1.Text) && !IsMatch(Trim(saTxtUpn_1.Text), "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"), BrandTheme.Accent, BrandTheme.BorderStrong)
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =varAREdit.'Client ID'
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HintText: ="00000000-0000-0000-0000-000000000000"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =196
+                  - saFldPurpose_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Purpose"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =248
+                  - saTxtPurpose_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Purpose"
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =varAREdit.Purpose
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HintText: ="Runs production approval flows"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =272
+                  - saLblWarnDays_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Warn before (days)"
+                        Width: =(Parent.Width - 64) / 2
+                        X: =24
+                        Y: =324
+                  - saTxtWarn_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Warn before days"
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =Coalesce(varAREdit.'Warning Days', 7)
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Format: =TextFormat.Number
+                        Height: =32
+                        HintText: ="7"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =(Parent.Width - 64) / 2
+                        X: =24
+                        Y: =348
+                  - saFldNotify_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Owner emails *"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =400
+                  - saTxtNotify_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Notify emails"
+                        BorderColor: |-
+                          =If(CountRows(Filter(ForAll(Split(saTxtNotify_1.Text, ";"), {e: Trim(Value)}), !IsBlank(e) && !IsMatch(e, Match.Email))) > 0, BrandTheme.Accent, BrandTheme.BorderStrong)
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =varAREdit.'Notify Emails'
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HintText: ="owner@contoso.com; team@contoso.com"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =424
+                  - saLblNotifyHelp_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: ="Separate with semicolons. Admins are always notified too."
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =460
+                  - saLblPanelEnabled_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: ="Monitor this app registration"
+                        Width: =Parent.Width - 120
+                        X: =24
+                        Y: =492
+                  - saTglPanelEnabled_1:
+                      Control: Classic/Toggle@2.1.0
+                      Properties:
+                        AccessibleLabel: ="Monitor this app registration"
+                        Color: =BrandTheme.Text
+                        Default: =If(IsBlank(varAREdit), true, varAREdit.Enabled)
+                        FalseFill: =BrandTheme.BorderStrong
+                        FocusedBorderColor: =BrandTheme.Primary
+                        Font: =BrandTheme.FontBody
+                        HandleFill: =BrandTheme.White
+                        Height: =24
+                        Size: =9.75
+                        TrueFill: =BrandTheme.Primary
+                        Width: =84
+                        X: =Parent.Width - 24 - 84
+                        Y: =492
+                  - saLblPanelErr_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Accent
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: |-
+                          =With({em: Filter(ForAll(Split(saTxtNotify_1.Text, ";"), {e: Lower(Trim(Value))}), !IsBlank(e)), c: Lower(Trim(saTxtUpn_1.Text))}, If(!IsBlank(c) && !IsMatch(c, "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), "Enter a valid client ID, like 00000000-0000-0000-0000-000000000000.", !IsBlank(c) && c <> Lower(varAREdit.'Client ID') && !IsBlank(LookUp('PPMF | App Registrations', 'Client ID' = c)), "This app registration is already in the list.", CountRows(Filter(em, !IsMatch(e, "[^@,\s]+@[^@,\s]+\.[^@,\s]+"))) > 0, "Check the owner emails. Separate them with semicolons.", CountRows(em) > CountRows(Distinct(em, e)), "The same owner email is listed twice.", !IsBlank(saTxtWarn_1.Text) && (IsError(Value(saTxtWarn_1.Text)) || Value(saTxtWarn_1.Text) < 0), "Warning days must be 0 or more.", ""))
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =Parent.Height - 64 - 28
+                  - saPnlFootSep_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Border
+                        Height: =1
+                        Width: =Parent.Width
+                        Y: =Parent.Height - 64
+                  - saPnlSave_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.Primary
+                        BorderThickness: =0
+                        Color: =BrandTheme.White
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        DisplayMode: =If(IsBlank(Trim(saTxtName_1.Text)) || IsBlank(Trim(saTxtUpn_1.Text)) || IsBlank(Trim(saTxtNotify_1.Text)) || !IsBlank(saLblPanelErr_1.Text), DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =BrandTheme.Primary
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverColor: =BrandTheme.White
+                        HoverFill: =BrandTheme.PrimaryHover
+                        OnSelect: |-
+                          =If(IsBlank(varAREdit) && !IsBlank(LookUp('PPMF | App Registrations', 'Client ID' = Lower(Trim(saTxtUpn_1.Text)))), Notify("This app registration is already in the list.", NotificationType.Warning), Patch('PPMF | App Registrations', If(IsBlank(varAREdit), Defaults('PPMF | App Registrations'), varAREdit), {'App Name': Trim(saTxtName_1.Text), 'Client ID': Lower(Trim(saTxtUpn_1.Text)), Purpose: Trim(saTxtPurpose_1.Text), 'Warning Days': Coalesce(Value(saTxtWarn_1.Text), 7), 'Notify Emails': Concat(Filter(ForAll(Split(saTxtNotify_1.Text, ";"), {e: Lower(Trim(Value))}), !IsBlank(e)), e, ";"), Enabled: saTglPanelEnabled_1.Value}); If(IsEmpty(Errors('PPMF | App Registrations')), Notify(If(IsBlank(varAREdit), "App registration added.", "App registration updated."), NotificationType.Success, 3000); Set(varARPanel, false), Notify("Couldn't save: " & First(Errors('PPMF | App Registrations')).Message, NotificationType.Error)))
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedColor: =BrandTheme.White
+                        PressedFill: =BrandTheme.PrimaryDark
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: =If(IsBlank(varAREdit), "Add", "Save changes")
+                        Width: =132
+                        X: =24
+                        Y: =Parent.Height - 48
+                  - saPnlCancel_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        Fill: =BrandTheme.White
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverBorderColor: =BrandTheme.BorderStrong
+                        HoverColor: =BrandTheme.Text
+                        HoverFill: =BrandTheme.Neutral
+                        OnSelect: =Set(varARPanel, false)
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedBorderColor: =BrandTheme.BorderStrong
+                        PressedColor: =BrandTheme.Text
+                        PressedFill: =BrandTheme.NeutralPressed
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Cancel"
+                        Width: =96
+                        X: =164
+                        Y: =Parent.Height - 48
+      - saDelOvl_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =RGBA(0,0,0,0)
+            Height: =Parent.Height
+            Visible: =!IsBlank(varARDelete)
+            Width: =Parent.Width
+          Children:
+            - saDelOvlScrim_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(0, 0, 0, 0.4)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - saDelDlg_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  DropShadow: =DropShadow.ExtraBold
+                  Fill: =BrandTheme.White
+                  Height: =184
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =480
+                  X: =(Parent.Width - 480) / 2
+                  Y: =(Parent.Height - 184) / 2
+                Children:
+                  - saDelTitle_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: ="Remove app registration?"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =24
+                  - saDelBody_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =60
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =varARDelete.'App Name' & " will no longer be monitored by PPMF. The registration in Microsoft Entra ID is not changed."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =60
+                  - saDelOk_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.Accent
+                        BorderThickness: =0
+                        Color: =BrandTheme.White
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        Fill: =BrandTheme.Accent
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverColor: =BrandTheme.White
+                        HoverFill: =BrandTheme.AccentHover
+                        OnSelect: |-
+                          =Remove('PPMF | App Registrations', varARDelete); If(IsEmpty(Errors('PPMF | App Registrations')), Notify(varARDelete.'App Name' & " removed.", NotificationType.Success, 3000), Notify("Couldn't remove: " & First(Errors('PPMF | App Registrations')).Message, NotificationType.Error)); Set(varARDelete, Blank())
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedColor: =BrandTheme.White
+                        PressedFill: =BrandTheme.AccentHover
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Remove"
+                        Width: =104
+                        X: =Parent.Width - 24 - 104 - 8 - 96
+                        Y: =Parent.Height - 24 - 32
+                  - saDelCancel_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        Fill: =BrandTheme.White
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverBorderColor: =BrandTheme.BorderStrong
+                        HoverColor: =BrandTheme.Text
+                        HoverFill: =BrandTheme.Neutral
+                        OnSelect: =Set(varARDelete, Blank())
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedBorderColor: =BrandTheme.BorderStrong
+                        PressedColor: =BrandTheme.Text
+                        PressedFill: =BrandTheme.NeutralPressed
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Cancel"
+                        Width: =96
+                        X: =Parent.Width - 24 - 96
+                        Y: =Parent.Height - 24 - 32

@@ -1,0 +1,1260 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrSubscriptions:
+    Properties:
+      Fill: =BrandTheme.Background
+      OnVisible: |-
+        =Set(varSubPanel, false); Set(varSubDelete, Blank()); Refresh('PPMF | Subscriptions'); Refresh('PPMF | Environments'); ClearCollect(colSolutions, Ungroup(ForAll(Filter('PPMF | Environments', "uniquename" in 'Solutions JSON') As env, {SolRows: ForAll(Table(ParseJSON(env.'Solutions JSON')) As s, {Name: Text(s.Value.friendlyname), UniqueName: Text(s.Value.uniquename), SolutionID: Text(s.Value.solutionid), EnvironmentID: env.'Environment Name'})}), SolRows)); ClearCollect(colSolutionsAll, ForAll(Distinct(colSolutions, UniqueName) As u, LookUp(colSolutions, UniqueName = u.Value)))
+    Children:
+      - saTopBar_2:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Primary
+            Height: =48
+            Width: =Parent.Width
+          Children:
+            - salblBrand_2:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Bold
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="PPMF"
+                  Width: =52
+                  X: =56
+            - salblProduct_2:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorFade(BrandTheme.White, 10%)
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Power Platform Monitoring Framework"
+                  Width: =360
+                  X: =122
+            - salblUser_2:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: =User().FullName
+                  Width: =280
+                  X: =Parent.Width - 64 - 280
+            - sabtnAvatar_2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =BrandTheme.White
+                  Fill: =BrandTheme.Accent
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverColor: =BrandTheme.White
+                  HoverFill: =BrandTheme.Accent
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PressedColor: =BrandTheme.White
+                  PressedFill: =BrandTheme.Accent
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =9
+                  Text: =Upper(Left(User().FullName, 1) & Mid(User().FullName, Find(" ", User().FullName & " ") + 1, 1))
+                  Width: =32
+                  X: =Parent.Width - 52
+                  Y: =8
+            - saicoMenu_2:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Toggle navigation"
+                  Color: =BrandTheme.White
+                  FocusedBorderColor: =BrandTheme.Primary
+                  Height: =20
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(varNavCollapsed, !varNavCollapsed)
+                  TabIndex: =0
+                  Tooltip: ="Collapse or expand navigation"
+                  Width: =20
+                  X: =18
+                  Y: =14
+            - sarecBrandSep_2:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorFade(BrandTheme.White, 60%)
+                  Height: =16
+                  Width: =1
+                  X: =110
+                  Y: =16
+            - sarecTopAccent_2:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Accent
+                  Height: =3
+                  Width: =Parent.Width
+                  Y: =45
+      - saNav_2:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.White
+            Height: =Parent.Height - 48
+            Width: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - sarecNavDivider_2:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Border
+                  Height: =Parent.Height
+                  Width: =1
+                  X: =Parent.Width - 1
+            - sagalNav_2:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Navigation"
+                  Fill: =RGBA(0,0,0,0)
+                  Height: =264
+                  Items: |-
+                    =Table({Key: "home", Label: "Home", Icon: Icon.Home}, {Key: "config", Label: "Configuration", Icon: Icon.Settings}, {Key: "sa", Label: "Service accounts", Icon: Icon.People}, {Key: "apps", Label: "App registrations", Icon: Icon.DetailList}, {Key: "subs", Label: "Subscriptions", Icon: Icon.Bell})
+                  OnSelect: =Switch(ThisItem.Key, "home", Navigate(scrHome, ScreenTransition.None), "config", Navigate(scrConfiguration, ScreenTransition.None), "sa", Navigate(scrServiceAccounts, ScreenTransition.None), "apps", Navigate(scrMonitoredApps, ScreenTransition.None), "subs", Navigate(scrSubscriptions, ScreenTransition.None), "app", Navigate(scrAppRegistration, ScreenTransition.None))
+                  ShowScrollbar: =false
+                  TabIndex: '=0   '
+                  TemplateFill: =RGBA(0,0,0,0)
+                  TemplateSize: =44
+                  Width: =Parent.Width - 1
+                  Y: =12
+                Children:
+                  - sabtnNavBg_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        DisabledFill: =Self.Fill
+                        DisplayMode: =DisplayMode.View
+                        Fill: =If(ThisItem.Key = "subs", BrandTheme.PrimaryLight, RGBA(0,0,0,0))
+                        HoverFill: =Self.Fill
+                        PressedFill: =Self.Fill
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+                  - salblNav_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.Key = "subs", BrandTheme.Primary, BrandTheme.Text)
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =If(ThisItem.Key = "subs", FontWeight.Semibold, FontWeight.Normal)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =ThisItem.Label
+                        Visible: =!varNavCollapsed
+                        Width: =Parent.TemplateWidth - 68
+                        X: =52
+                        Y: =2
+                  - sarecNavSel_2:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Accent
+                        Height: =20
+                        Visible: =ThisItem.Key = "subs"
+                        Width: =3
+                        X: =8
+                        Y: =12
+                  - saicoNav_2:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =If(ThisItem.Key = "subs", BrandTheme.Primary, BrandTheme.TextSecondary)
+                        Height: =20
+                        Icon: =ThisItem.Icon
+                        Width: =20
+                        X: =20
+                        Y: =12
+                  - sabtnNavItem_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        HoverFill: =RGBA(0, 40, 104, 0.06)
+                        OnSelect: =Select(Parent)
+                        PressedFill: =RGBA(0, 40, 104, 0.12)
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Tooltip: =ThisItem.Label
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+            - salblVersion_2:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =9
+                  Text: ="PPMF v1.1.0"
+                  Visible: =!varNavCollapsed
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =Parent.Height - 40
+      - saContent_2:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Background
+            Height: =Parent.Height - 48
+            Width: =Parent.Width - If(varNavCollapsed, 56, 232)
+            X: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - salblPageTitle_2:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.Text
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: ="Solution subscriptions"
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =24
+            - saBtnAdd_2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =BrandTheme.Primary
+                  BorderThickness: =0
+                  Color: =BrandTheme.White
+                  DisabledBorderColor: =BrandTheme.Disabled
+                  DisabledColor: =BrandTheme.TextDisabled
+                  DisabledFill: =BrandTheme.Disabled
+                  Fill: =BrandTheme.Primary
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverColor: =BrandTheme.White
+                  HoverFill: =BrandTheme.PrimaryHover
+                  OnSelect: =Set(varSubEdit, Blank()); Set(varSubPanel, true); Reset(saTxtNotify_2); Reset(saDdEnv_2); Reset(saCmbSol_2); Reset(saDdComp_2); Reset(saDdSev_2); Reset(saDdFreq_2); Reset(saTglPanelEnabled_2)
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PressedColor: =BrandTheme.White
+                  PressedFill: =BrandTheme.PrimaryDark
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =10.5
+                  Text: ="+  Add subscription"
+                  Width: =196
+                  X: =Parent.Width - 32 - 196
+                  Y: =32
+            - salblPageSub_2:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Choose who is alerted when an app, flow or connection in a solution fails."
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =60
+            - saList_2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =Parent.Height - 132
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =Parent.Width - 64
+                  X: =32
+                  Y: =100
+                Children:
+                  - saListTitle_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Subscriptions"
+                        Width: =Parent.Width - 360
+                        X: =24
+                        Y: =20
+                  - saTxtSearch_2:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Search subscriptions"
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =""
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HintText: ="Search subscriptions"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =280
+                        X: =Parent.Width - 24 - 280
+                        Y: =24
+                  - saIcoSearch_2:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Height: =14
+                        Icon: =Icon.Search
+                        Width: =14
+                        X: =Parent.Width - 24 - 28
+                        Y: =33
+                  - saListSub_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: =saGal_2.AllItemsCount & " subscription(s). Each subscriber is alerted when a component in their solution fails."
+                        Width: =Parent.Width - 360
+                        X: =24
+                        Y: =46
+                  - saHead_2:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Neutral
+                        Height: =36
+                        Width: =Parent.Width
+                        Y: =80
+                  - saHd0_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="SOLUTION"
+                        Width: =(Parent.Width - 48) * 0.28 - 16
+                        X: =24
+                        Y: =80
+                  - saHd1_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="SUBSCRIBER"
+                        Width: =(Parent.Width - 48) * 0.20 - 16
+                        X: =24 + (Parent.Width - 48) * 0.28
+                        Y: =80
+                  - saHd2_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="COMPONENTS"
+                        Width: =(Parent.Width - 48) * 0.15 - 16
+                        X: =24 + (Parent.Width - 48) * 0.48
+                        Y: =80
+                  - saHd3_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="MIN. SEVERITY"
+                        Width: =(Parent.Width - 48) * 0.13 - 16
+                        X: =24 + (Parent.Width - 48) * 0.63
+                        Y: =80
+                  - saHd4_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="FREQUENCY"
+                        Width: =(Parent.Width - 48) * 0.09 - 16
+                        X: =24 + (Parent.Width - 48) * 0.76
+                        Y: =80
+                  - saHd5_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="ALERTS"
+                        Width: =(Parent.Width - 48) * 0.09 - 16
+                        X: =24 + (Parent.Width - 48) * 0.85
+                        Y: =80
+                  - saGal_2:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AccessibleLabel: ="Service accounts"
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =Parent.Height - 124
+                        Items: =SortByColumns(Filter('PPMF | Subscriptions', IsBlank(Trim(saTxtSearch_2.Text)) || Trim(saTxtSearch_2.Text) in 'Solution Name' || Trim(saTxtSearch_2.Text) in 'Subscriber Email'), "ppmf_solutionname", SortOrder.Ascending)
+                        TabIndex: '=0   '
+                        TemplateFill: =RGBA(0,0,0,0)
+                        TemplateSize: =60
+                        Width: =Parent.Width
+                        Y: =116
+                      Children:
+                        - saLblPurpose_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Font: =BrandTheme.FontBody
+                              Height: =60
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.75
+                              Text: =ThisItem.'Subscriber Email'
+                              Width: =(Parent.TemplateWidth - 48) * 0.20 - 16
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.28
+                        - saLblExpires_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              Height: =60
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.75
+                              Text: =Coalesce(ThisItem.'Component Types', "All")
+                              Width: =(Parent.TemplateWidth - 48) * 0.15 - 16
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.48
+                        - saLblWarn_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              Height: =60
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.75
+                              Text: =Coalesce(ThisItem.Frequency, "Daily")
+                              Width: =(Parent.TemplateWidth - 48) * 0.09 - 16
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.76
+                        - saLblName_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              FontWeight: =FontWeight.Semibold
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10.5
+                              Text: =ThisItem.'Solution Name'
+                              Width: =(Parent.TemplateWidth - 48) * 0.28 - 16
+                              X: =24
+                              Y: =9
+                        - saTglEnabled_2:
+                            Control: Classic/Toggle@2.1.0
+                            Properties:
+                              AccessibleLabel: ="Alert " & ThisItem.'Subscriber Email' & " about " & ThisItem.'Solution Name'
+                              Color: =BrandTheme.Text
+                              Default: =ThisItem.Enabled
+                              FalseFill: =BrandTheme.BorderStrong
+                              FocusedBorderColor: =BrandTheme.Primary
+                              Font: =BrandTheme.FontBody
+                              HandleFill: =BrandTheme.White
+                              Height: =24
+                              OnChange: |-
+                                =If(Self.Value <> ThisItem.Enabled, Patch('PPMF | Subscriptions', ThisItem, {Enabled: Self.Value}); If(IsEmpty(Errors('PPMF | Subscriptions')), Notify(ThisItem.'Subscriber Email' & If(Self.Value, " will be alerted about ", " won't be alerted about ") & ThisItem.'Solution Name' & ".", NotificationType.Success, 2500), Notify("Couldn't update: " & First(Errors('PPMF | Subscriptions')).Message, NotificationType.Error); Reset(Self)))
+                              Size: =9.75
+                              TrueFill: =BrandTheme.Primary
+                              Width: =84
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.85
+                              Y: =18
+                        - saPilStatus_2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =BrandTheme.Primary
+                              Fill: =BrandTheme.PrimaryLight
+                              Font: =BrandTheme.FontBody
+                              Height: =22
+                              HoverColor: =Self.Color
+                              HoverFill: =Self.Fill
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              PressedFill: =Self.Fill
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              Size: =9
+                              Text: =Coalesce(ThisItem.'Minimum Severity', "Warning")
+                              Width: =104
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.63
+                              Y: =19
+                        - saIcoEdit_2:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: ="Edit " & ThisItem.'Subscriber Email' & " for " & ThisItem.'Solution Name'
+                              Color: =BrandTheme.Primary
+                              FocusedBorderColor: =BrandTheme.Primary
+                              Height: =20
+                              Icon: =Icon.Edit
+                              OnSelect: =Set(varSubEdit, ThisItem); Set(varSubPanel, true); Reset(saTxtNotify_2); Reset(saDdEnv_2); Reset(saCmbSol_2); Reset(saDdComp_2); Reset(saDdSev_2); Reset(saDdFreq_2); Reset(saTglPanelEnabled_2)
+                              PaddingBottom: =1
+                              PaddingLeft: =1
+                              PaddingRight: =1
+                              PaddingTop: =1
+                              TabIndex: =0
+                              Tooltip: ="Edit"
+                              Width: =20
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.94
+                              Y: =20
+                        - saIcoDelete_2:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: ="Remove " & ThisItem.'Subscriber Email' & " from " & ThisItem.'Solution Name'
+                              Color: =BrandTheme.Accent
+                              FocusedBorderColor: =BrandTheme.Primary
+                              Height: =20
+                              Icon: =Icon.Trash
+                              OnSelect: =Set(varSubDelete, ThisItem)
+                              PaddingBottom: =1
+                              PaddingLeft: =1
+                              PaddingRight: =1
+                              PaddingTop: =1
+                              TabIndex: =0
+                              Tooltip: ="Remove"
+                              Width: =20
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.94 + 32
+                              Y: =20
+                        - saLblUpn_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Font: =BrandTheme.FontBody
+                              Height: =18
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =Coalesce(ThisItem.'Environment Name', "All environments")
+                              Width: =(Parent.TemplateWidth - 48) * 0.28 - 16
+                              X: =24
+                              Y: =31
+                        - saRecSep_2:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =BrandTheme.Border
+                              Height: =1
+                              Width: =Parent.TemplateWidth - 48
+                              X: =24
+                              Y: =59
+                  - saLblEmpty_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =If(IsBlank(saTxtSearch_2.Text), "No subscriptions yet. Select Add subscription to alert someone about a solution.", "No subscriptions match your search.")
+                        Visible: =CountRows(saGal_2.AllItems) = 0
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =140
+      - saPanelOvl_2:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =RGBA(0,0,0,0)
+            Height: =Parent.Height
+            Visible: =varSubPanel
+            Width: =Parent.Width
+          Children:
+            - saPanelScrim_2:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(0, 0, 0, 0.4)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - saPanel_2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  DropShadow: =DropShadow.ExtraBold
+                  Fill: =BrandTheme.White
+                  Height: =Parent.Height
+                  Width: =440
+                  X: =Parent.Width - 440
+                Children:
+                  - saPnlTitle_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: =If(IsBlank(varSubEdit), "Add subscription", "Edit subscription")
+                        Width: =Parent.Width - 88
+                        X: =24
+                        Y: =24
+                  - saPnlClose_2:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Close panel"
+                        Color: =BrandTheme.TextSecondary
+                        FocusedBorderColor: =BrandTheme.Primary
+                        Height: =16
+                        Icon: =Icon.Cancel
+                        OnSelect: =Set(varSubPanel, false)
+                        TabIndex: =0
+                        Tooltip: ="Close"
+                        Width: =16
+                        X: =Parent.Width - 24 - 16
+                        Y: =30
+                  - saPnlSub_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Choose who is alerted when a component in a solution fails."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =56
+                  - saFldName_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Environment"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =96
+                  - saLblPanelErr_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Accent
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: |-
+                          =With({em: Filter(ForAll(Split(saTxtNotify_2.Text, ";"), {e: Trim(Value)}), !IsBlank(e)), n: saCmbSol_2.Selected.UniqueName, m: Lower(Trim(saTxtNotify_2.Text)), v: saDdEnv_2.Selected.Value, k: saDdComp_2.Selected.Value}, If(CountRows(Filter(em, !IsMatch(e, "[^@,\s]+@[^@,\s]+\.[^@,\s]+"))) > 0, "Check the subscriber emails. Separate them with semicolons.", !IsBlank(varSubEdit) && CountRows(em) > 1, "Enter one email. Add another subscription for each extra person.", !IsBlank(varSubEdit) && !IsBlank(n) && !(varSubEdit.'Solution Unique Name' = n && varSubEdit.'Subscriber Email' = m && varSubEdit.'Environment Name' = v && varSubEdit.'Component Types' = k) && !IsBlank(LookUp('PPMF | Subscriptions', 'Solution Unique Name' = n && 'Subscriber Email' = m && 'Environment Name' = v && 'Component Types' = k)), "This person already has this subscription.", ""))
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =Parent.Height - 64 - 28
+                  - saPnlFootSep_2:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Border
+                        Height: =1
+                        Width: =Parent.Width
+                        Y: =Parent.Height - 64
+                  - saPnlSave_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.Primary
+                        BorderThickness: =0
+                        Color: =BrandTheme.White
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        DisplayMode: =If(IsBlank(saCmbSol_2.Selected.UniqueName) || IsBlank(Trim(saTxtNotify_2.Text)) || !IsBlank(saLblPanelErr_2.Text), DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =BrandTheme.Primary
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverColor: =BrandTheme.White
+                        HoverFill: =BrandTheme.PrimaryHover
+                        OnSelect: |-
+                          =Clear(colSubAdded); If(IsBlank(varSubEdit), ForAll(Distinct(Filter(ForAll(Split(saTxtNotify_2.Text, ";"), {e: Lower(Trim(Value))}), !IsBlank(e)), e) As p, If(IsBlank(LookUp('PPMF | Subscriptions', 'Subscriber Email' = p.Value && 'Solution Unique Name' = saCmbSol_2.Selected.UniqueName && 'Environment Name' = saDdEnv_2.Selected.Value && 'Component Types' = saDdComp_2.Selected.Value)), Patch('PPMF | Subscriptions', Defaults('PPMF | Subscriptions'), {'Solution Name': saCmbSol_2.Selected.Name, 'Solution Unique Name': saCmbSol_2.Selected.UniqueName, 'Solution ID': If(IsBlank(saDdEnv_2.Selected.Id), "", saCmbSol_2.Selected.SolutionID), 'Subscriber Email': p.Value, 'Environment Name': saDdEnv_2.Selected.Value, 'Environment ID': saDdEnv_2.Selected.Id, 'Component Types': saDdComp_2.Selected.Value, 'Minimum Severity': saDdSev_2.Selected.Value, Frequency: saDdFreq_2.Selected.Value, Source: "Admin", Enabled: saTglPanelEnabled_2.Value}); Collect(colSubAdded, {Email: p.Value}))), Patch('PPMF | Subscriptions', varSubEdit, {'Solution Name': saCmbSol_2.Selected.Name, 'Solution Unique Name': saCmbSol_2.Selected.UniqueName, 'Solution ID': If(IsBlank(saDdEnv_2.Selected.Id), "", saCmbSol_2.Selected.SolutionID), 'Subscriber Email': Lower(Trim(saTxtNotify_2.Text)), 'Environment Name': saDdEnv_2.Selected.Value, 'Environment ID': saDdEnv_2.Selected.Id, 'Component Types': saDdComp_2.Selected.Value, 'Minimum Severity': saDdSev_2.Selected.Value, Frequency: saDdFreq_2.Selected.Value, Enabled: saTglPanelEnabled_2.Value})); If(IsEmpty(Errors('PPMF | Subscriptions')), Notify(If(IsBlank(varSubEdit) && IsEmpty(colSubAdded), "Already subscribed. Nothing was added.", "Subscription saved."), NotificationType.Success, 3000); Set(varSubPanel, false), Notify("Couldn't save: " & First(Errors('PPMF | Subscriptions')).Message, NotificationType.Error))
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedColor: =BrandTheme.White
+                        PressedFill: =BrandTheme.PrimaryDark
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: =If(IsBlank(varSubEdit), "Add", "Save")
+                        Width: =132
+                        X: =24
+                        Y: =Parent.Height - 48
+                  - saPnlCancel_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        Fill: =BrandTheme.White
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverBorderColor: =BrandTheme.BorderStrong
+                        HoverColor: =BrandTheme.Text
+                        HoverFill: =BrandTheme.Neutral
+                        OnSelect: =Set(varSubPanel, false)
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedBorderColor: =BrandTheme.BorderStrong
+                        PressedColor: =BrandTheme.Text
+                        PressedFill: =BrandTheme.NeutralPressed
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Cancel"
+                        Width: =96
+                        X: =164
+                        Y: =Parent.Height - 48
+                  - saFldUpn_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Solution *"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =172
+                  - saFldPurpose_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Components"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =248
+                  - saLblWarnDays_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Minimum severity"
+                        Width: =(Parent.Width - 64) / 2
+                        X: =24
+                        Y: =324
+                  - saFldNotify_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: =If(IsBlank(varSubEdit), "Subscriber emails *", "Subscriber email *")
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =400
+                  - saTxtNotify_2:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Subscriber emails, required"
+                        BorderColor: |-
+                          =If(CountRows(Filter(ForAll(Split(saTxtNotify_2.Text, ";"), {e: Trim(Value)}), !IsBlank(e) && !IsMatch(e, Match.Email))) > 0, BrandTheme.Accent, BrandTheme.BorderStrong)
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        Default: =varSubEdit.'Subscriber Email'
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HintText: ="owner@contoso.com; team@contoso.com"
+                        HoverBorderColor: =BrandTheme.TextSecondary
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =424
+                  - saLblNotifyHelp_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: =If(IsBlank(varSubEdit), "Separate with semicolons. Each person is added separately.", "One email per subscription.")
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =460
+                  - saLblPanelEnabled_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: ="Send alerts"
+                        Width: =Parent.Width - 120
+                        X: =24
+                        Y: =492
+                  - saTglPanelEnabled_2:
+                      Control: Classic/Toggle@2.1.0
+                      Properties:
+                        AccessibleLabel: ="Monitor this app registration"
+                        Color: =BrandTheme.Text
+                        Default: =If(IsBlank(varSubEdit), true, varSubEdit.Enabled)
+                        FalseFill: =BrandTheme.BorderStrong
+                        FocusedBorderColor: =BrandTheme.Primary
+                        Font: =BrandTheme.FontBody
+                        HandleFill: =BrandTheme.White
+                        Height: =24
+                        Size: =9.75
+                        TrueFill: =BrandTheme.Primary
+                        Width: =84
+                        X: =Parent.Width - 24 - 84
+                        Y: =492
+                  - saDdEnv_2:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        AccessibleLabel: ="Environment"
+                        BorderColor: =saTxtNotify_2.BorderColor
+                        BorderThickness: =1
+                        ChevronBackground: =Color.White
+                        ChevronFill: =BrandTheme.TextSecondary
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        Default: =Coalesce(varSubEdit.'Environment Name', "All environments")
+                        Font: =saTxtNotify_2.Font
+                        Height: =32
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        Items: |-
+                          =Ungroup(Table({G: Table({Value: "All environments", Id: ""})}, {G: ForAll('PPMF | Environments', {Value: 'Display Name', Id: 'Environment Name'})}), G)
+                        Items.Value: =Value
+                        OnChange: =Reset(saCmbSol_2)
+                        PaddingBottom: =5
+                        PaddingTop: =5
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Size: =10.5
+                        Width: =392
+                        X: =24
+                        Y: =120
+                  - saDdComp_2:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        AccessibleLabel: ="Components"
+                        BorderColor: =saTxtNotify_2.BorderColor
+                        BorderThickness: =1
+                        ChevronBackground: =Color.White
+                        ChevronFill: =BrandTheme.TextSecondary
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        Default: =Coalesce(varSubEdit.'Component Types', "All")
+                        Font: =saTxtNotify_2.Font
+                        Height: =32
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        Items: =["All", "Cloud flows", "Connections", "Canvas apps"]
+                        Items.Value: =Value
+                        PaddingBottom: =5
+                        PaddingTop: =5
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Size: =10.5
+                        Width: =392
+                        X: =24
+                        Y: =272
+                  - saDdSev_2:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        AccessibleLabel: ="Minimum severity"
+                        BorderColor: =saTxtNotify_2.BorderColor
+                        BorderThickness: =1
+                        ChevronBackground: =Color.White
+                        ChevronFill: =BrandTheme.TextSecondary
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        Default: =Coalesce(varSubEdit.'Minimum Severity', "Warning")
+                        Font: =saTxtNotify_2.Font
+                        Height: =32
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        Items: =["Info", "Warning", "Error"]
+                        Items.Value: =Value
+                        PaddingBottom: =5
+                        PaddingTop: =5
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Size: =10.5
+                        Width: =188
+                        X: =24
+                        Y: =348
+                  - saDdFreq_2:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        AccessibleLabel: ="Alert frequency"
+                        BorderColor: =saTxtNotify_2.BorderColor
+                        BorderThickness: =1
+                        ChevronBackground: =Color.White
+                        ChevronFill: =BrandTheme.TextSecondary
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        Default: =Coalesce(varSubEdit.Frequency, "Daily")
+                        Font: =saTxtNotify_2.Font
+                        Height: =32
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        Items: =["Daily", "Instant"]
+                        Items.Value: =Value
+                        PaddingBottom: =5
+                        PaddingTop: =5
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Size: =10.5
+                        Width: =188
+                        X: =228
+                        Y: =348
+                  - saFldFreq_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =saLblWarnDays_2.Color
+                        Font: =saLblWarnDays_2.Font
+                        FontWeight: =saLblWarnDays_2.FontWeight
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Alert frequency"
+                        Width: =188
+                        X: =228
+                        Y: =324
+                  - saCmbSol_2:
+                      Control: Classic/ComboBox@2.4.0
+                      Properties:
+                        AccessibleLabel: ="Solution"
+                        BorderColor: =saDdEnv_2.BorderColor
+                        BorderThickness: =1
+                        ChevronBackground: =saDdEnv_2.ChevronBackground
+                        ChevronFill: =saDdEnv_2.ChevronFill
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        DefaultSelectedItems: =If(IsBlank(varSubEdit), FirstN(colSolutionsAll, 0), FirstN(Filter(If(IsBlank(saDdEnv_2.Selected.Id), colSolutionsAll, Filter(colSolutions, EnvironmentID = saDdEnv_2.Selected.Id)), UniqueName = varSubEdit.'Solution Unique Name'), 1))
+                        DisplayFields: =["Name"]
+                        Font: =saDdEnv_2.Font
+                        Height: =32
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        InputTextPlaceholder: =If(IsEmpty(colSolutions), "Run the inventory first", "Find a solution")
+                        Items: =SortByColumns(If(IsBlank(saDdEnv_2.Selected.Id), colSolutionsAll, Filter(colSolutions, EnvironmentID = saDdEnv_2.Selected.Id)), "Name", SortOrder.Ascending)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SearchFields: =["Name"]
+                        SelectMultiple: =false
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Size: =10.5
+                        Width: =392
+                        X: =24
+                        Y: =196
+      - saDelOvl_2:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =RGBA(0,0,0,0)
+            Height: =Parent.Height
+            Visible: =!IsBlank(varSubDelete)
+            Width: =Parent.Width
+          Children:
+            - saDelOvlScrim_2:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(0, 0, 0, 0.4)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - saDelDlg_2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  DropShadow: =DropShadow.ExtraBold
+                  Fill: =BrandTheme.White
+                  Height: =184
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =480
+                  X: =(Parent.Width - 480) / 2
+                  Y: =(Parent.Height - 184) / 2
+                Children:
+                  - saDelTitle_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: ="Remove subscription?"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =24
+                  - saDelBody_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =60
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =varSubDelete.'Subscriber Email' & " will no longer be alerted about " & varSubDelete.'Solution Name' & "."
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =60
+                  - saDelOk_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.Accent
+                        BorderThickness: =0
+                        Color: =BrandTheme.White
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        Fill: =BrandTheme.Accent
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverColor: =BrandTheme.White
+                        HoverFill: =BrandTheme.AccentHover
+                        OnSelect: |-
+                          =Remove('PPMF | Subscriptions', varSubDelete); If(IsEmpty(Errors('PPMF | Subscriptions')), Notify("Subscription removed.", NotificationType.Success, 3000), Notify("Couldn't remove: " & First(Errors('PPMF | Subscriptions')).Message, NotificationType.Error)); Set(varSubDelete, Blank())
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedColor: =BrandTheme.White
+                        PressedFill: =BrandTheme.AccentHover
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Remove"
+                        Width: =104
+                        X: =Parent.Width - 24 - 104 - 8 - 96
+                        Y: =Parent.Height - 24 - 32
+                  - saDelCancel_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =BrandTheme.BorderStrong
+                        BorderThickness: =1
+                        Color: =BrandTheme.Text
+                        DisabledBorderColor: =BrandTheme.Disabled
+                        DisabledColor: =BrandTheme.TextDisabled
+                        DisabledFill: =BrandTheme.Disabled
+                        Fill: =BrandTheme.White
+                        Font: =BrandTheme.FontBody
+                        Height: =32
+                        HoverBorderColor: =BrandTheme.BorderStrong
+                        HoverColor: =BrandTheme.Text
+                        HoverFill: =BrandTheme.Neutral
+                        OnSelect: =Set(varSubDelete, Blank())
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PressedBorderColor: =BrandTheme.BorderStrong
+                        PressedColor: =BrandTheme.Text
+                        PressedFill: =BrandTheme.NeutralPressed
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Size: =10.5
+                        Text: ="Cancel"
+                        Width: =96
+                        X: =Parent.Width - 24 - 96
+                        Y: =Parent.Height - 24 - 32

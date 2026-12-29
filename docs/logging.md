@@ -15,6 +15,11 @@ failures, and build dashboards.
 | `Detect Broken Connections - environment failed` | Error | An environment couldn't be scanned |
 | `Detect Broken Connections - run failed` | Error | The run failed outside the environment loop |
 | `Inventory Flow - run failed` | Error | Environment inventory failed |
+| `Inventory - new environment discovered` | Info | The inventory added an environment |
+| `Monitor Production Failures - ...` | Info, Warning or Error | `no issues`, `failed runs found`, `owner email failed`, `environment failed`, `run failed` |
+| `Monitor Password Expiration - ...` | Info, Warning or Error | `no issues`, `passwords expiring`, `owner email failed`, `account check failed`, `run failed` |
+| `Monitor Credential Expiration - ...` | Info, Warning, Error or Critical | `run summary`, `app check failed`, `run failed` |
+| `Monitor Deletion Events - ...` | Warning or Error | `solution deletions found`, `environment failed`, `run failed`. Nothing is logged when no solution was deleted |
 
 ## Useful views
 

@@ -58,7 +58,7 @@ or `ConnectionNotFound`). Connections with no status entry are ignored.
 
 | | |
 |---|---|
-| **Trigger** | Power Apps (V2), called by the configuration app |
+| **Trigger** | Power Apps (V2), called by the configuration app, Daily Refresh and Setup |
 | **Connectors** | Power Platform for Admins V2, Microsoft Dataverse |
 | **Returns** | `status` (`Succeeded`/`Failed`) and `message` to the app |
 
@@ -67,30 +67,74 @@ flowchart LR
     A["List environments<br/>for this user"] --> B{"For each"}
     B --> C["Find row by environment ID"]
     C --> D{"Exists?"}
-    D -- Yes --> E["Update name, type<br/>(Enabled unchanged)"]
-    D -- No --> F["Create row<br/>Enabled = Yes"]
+    D -- Yes --> E["Update name, type, solutions<br/>(Enabled unchanged)"]
+    D -- No --> F["Create row<br/>Enabled = No"]
     E --> B
     F --> B
     B -->|done| G["Respond: Succeeded"]
     B -.->|failure| H["Log Error → Respond: Failed → Terminate"]
 ```
 
-## PPMF | Logger Flow
+It also stores each environment's visible solutions, which the Subscriptions page lists.
 
-A child flow intended to let other flows and apps write a log row with one call.
+## PPMF | Inventory | Daily Refresh
 
-> **Status:** the current version's **Add a new row** step does not map its inputs to
-> columns, so it creates empty rows. The monitoring flows therefore write to
-> **PPMF | Logs** directly. Fixing the mapping is on the [roadmap](roadmap.md).
+Runs the Inventory Flow every day at 08:00 UTC. It ships **off**.
 
-## Roadmap placeholders
+## PPMF | Flows | Monitor Production Failures
 
-These flows are included with a trigger and no logic yet:
+| | |
+|---|---|
+| **Trigger** | Recurrence, daily |
+| **Reads** | Environments with Enabled = Yes; each environment's `flowrun` table |
+| **Finds** | Runs with status `Failed` in the last 24 hours (`varLookbackHours`) |
+| **Notifies** | Admins (all failures) and each flow owner (their own) |
 
-- `PPMF | Application Users | Monitor Credential Expiration`
-- `PPMF | Service Accounts | Monitor Password Expiration`
-- `PPMF | Flows | Monitor Production Failures`
-- `PPMF | Solutions | Monitor Deletion Events`
-- `PPMF | Setup | Initialize Framework`
+It covers every enabled environment, whatever its type, so enable only the ones that matter.
+It relies on cloud flow run history in Dataverse, which holds runs of solution flows.
 
-They are switched on but do nothing harmful. You may turn them off until they are implemented.
+## PPMF | App Registrations | Monitor Credential Expiration
+
+| | |
+|---|---|
+| **Trigger** | Recurrence, daily |
+| **Reads** | **PPMF \| App Registration** rows with Enabled = Yes; Microsoft Graph `applications` |
+| **Finds** | The current secret or certificate with the latest end date, when it ends within the warning days |
+| **Notifies** | Admins and the row's owner emails |
+
+Alerts stop once a newer credential exists. If every credential has already expired, the row's
+status says so, but no email is sent. Only names and dates are read, never secret values.
+
+## PPMF | Service Accounts | Monitor Password Expiration
+
+| | |
+|---|---|
+| **Trigger** | Recurrence, daily |
+| **Reads** | **PPMF \| Service Account** rows with Enabled = Yes; Microsoft Graph `users` and `domains` |
+| **Finds** | Passwords that have expired or will expire within the warning days |
+| **Notifies** | Admins and the row's owner emails |
+
+The expiry date is the last password change plus the row's max age, or the domain's password
+policy when the max age is blank. Accounts whose passwords never expire are marked
+`Never expires`.
+
+## PPMF | Solutions | Monitor Deletion Events
+
+| | |
+|---|---|
+| **Trigger** | Recurrence, hourly |
+| **Reads** | Environments with Enabled = Yes; each environment's solution history |
+| **Finds** | Solutions deleted in the previous hour |
+| **Notifies** | Admins |
+
+## PPMF | Setup | Initialize Framework
+
+Optional. Creates the `Default` configuration row if it is missing, runs the inventory, and
+reports which email templates are missing. The configuration app creates the same row the first
+time it opens, so you don't need this flow to get started.
+
+## When one item fails
+
+In every monitor, one environment, account or app registration that can't be checked is logged as
+an Error and the run continues. A failed account or app registration also shows its error in the
+app. These item failures don't trigger an email of their own yet.

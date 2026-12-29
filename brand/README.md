@@ -30,7 +30,7 @@ Fonts: **Poppins** (headings), **Roboto** (body), with Segoe UI as the fallback.
 ## Use in a README
 
 ```html
-<p align="center"><img src="brand/brand-icon-128.png" width="96" alt="logo"></p>
+<p align="center"><img src="brand-icon-128.png" width="96" alt="logo"></p>
 ```
 
 ## Use in Power Apps

@@ -1,0 +1,50 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+App:
+  Properties:
+    ConfirmExit: =true
+    ConfirmExitMessage: ="Are you sure?"
+    MinScreenHeight: =760
+    MinScreenWidth: =1280
+    OnStart: |-
+      =// BrandTheme - Texas flag colors (Infint brand), Fluent UI 2 neutrals.
+      Set(
+          BrandTheme,
+          {
+              Primary: ColorValue("#002868"),
+              PrimaryHover: ColorValue("#0B3A82"),
+              PrimaryDark: ColorValue("#001B47"),
+              PrimaryLight: ColorValue("#E8EEF7"),
+              Accent: ColorValue("#BF0A30"),
+              AccentHover: ColorValue("#A00828"),
+              AccentLight: ColorValue("#FBEAEE"),
+              Background: ColorValue("#F5F6F8"),
+              White: ColorValue("#FFFFFF"),
+              Neutral: ColorValue("#F3F4F6"),
+              NeutralPressed: ColorValue("#E6E8EB"),
+              Border: ColorValue("#E5E7EB"),
+              BorderStrong: ColorValue("#C8CDD3"),
+              Text: ColorValue("#1F2328"),
+              TextSecondary: ColorValue("#5B6470"),
+              TextDisabled: ColorValue("#A0A7B0"),
+              TextOnPrimary: ColorValue("#FFFFFF"),
+              Disabled: ColorValue("#EEF0F2"),
+              SuccessText: ColorValue("#0E7A0D"),
+              SuccessLight: ColorValue("#E6F4E6"),
+              WarningText: ColorValue("#835B00"),
+              WarningLight: ColorValue("#FFF6DA"),
+              WarningBorder: ColorValue("#F2DFA4"),
+              FontBody: Font.'Segoe UI'
+          }
+      );
+      Set(varNavCollapsed, false);
+      Set(gblConfig, LookUp('PPMF | Configurations', Name = "Default"));
+      If(IsBlank(gblConfig), Set(gblConfig, Patch('PPMF | Configurations', Defaults('PPMF | Configurations'), {Name: "Default"})))
+    StartScreen: =scrHome
+    Theme: =PowerAppsTheme

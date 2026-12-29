@@ -1,0 +1,644 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ppmf_sharedcommondataserviceforapps_0b9dc"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ppmf_sharedoffice365_dda14"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Hour",
+            "interval": 1,
+            "startTime": "2026-12-13T05:00:00Z"
+          }
+        }
+      },
+      "actions": {
+        "Initialize_varError": {
+          "runAfter": {},
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varError",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Initialize_varRunUrl": {
+          "runAfter": {
+            "Initialize_varError": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varRunUrl",
+                "type": "string",
+                "value": "@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}"
+              }
+            ]
+          }
+        },
+        "Initialize_varWindowEnd": {
+          "runAfter": {
+            "Initialize_varRunUrl": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varWindowEnd",
+                "type": "string",
+                "value": "@{formatDateTime(coalesce(trigger()?['scheduledTime'], trigger()?['startTime'], utcNow()), 'yyyy-MM-ddTHH:mm:00Z')}"
+              }
+            ]
+          }
+        },
+        "Initialize_varWindowStart": {
+          "runAfter": {
+            "Initialize_varWindowEnd": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varWindowStart",
+                "type": "string",
+                "value": "@{addMinutes(variables('varWindowEnd'), -60, 'yyyy-MM-ddTHH:mm:00Z')}"
+              }
+            ]
+          }
+        },
+        "Initialize_varDeletions": {
+          "runAfter": {
+            "Initialize_varWindowStart": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varDeletions",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Initialize_varEnvironmentErrors": {
+          "runAfter": {
+            "Initialize_varDeletions": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varEnvironmentErrors",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Initialize_varTableHeader": {
+          "runAfter": {
+            "Initialize_varEnvironmentErrors": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varTableHeader",
+                "type": "string",
+                "value": "<table style=\"border-collapse:collapse;width:100%;font-size:13px;margin:12px 0\"><tr style=\"background:#002868;color:#ffffff\"><th style=\"padding:8px;text-align:left\">Environment</th><th style=\"padding:8px;text-align:left\">Solution</th><th style=\"padding:8px;text-align:left\">Type</th><th style=\"padding:8px;text-align:left\">Version</th><th style=\"padding:8px;text-align:left\">Publisher</th><th style=\"padding:8px;text-align:left\">Deleted (UTC)</th><th style=\"padding:8px;text-align:left\">Result</th></tr>"
+              }
+            ]
+          }
+        },
+        "Get_Configuration": {
+          "runAfter": {
+            "Initialize_varTableHeader": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "ppmf_configs",
+              "$select": "ppmf_name,ppmf_adminemails",
+              "$filter": "ppmf_name eq 'Default'",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Get_Email_Template": {
+          "runAfter": {
+            "Get_Configuration": [
+              "Succeeded",
+              "Failed"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "ppmf_emailtemplateses",
+              "$select": "ppmf_name,ppmf_subject,ppmf_body",
+              "$filter": "ppmf_name eq 'SolutionDeletion'",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Initialize_varAdminEmail": {
+          "runAfter": {
+            "Get_Email_Template": [
+              "Succeeded",
+              "Failed"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varAdminEmail",
+                "type": "string",
+                "value": "@{replace(replace(replace(trim(coalesce(first(outputs('Get_Configuration')?['body/value'])?['ppmf_adminemails'], '')), decodeUriComponent('%0D'), ''), decodeUriComponent('%0A'), ';'), ',', ';')}"
+              }
+            ]
+          }
+        },
+        "Initialize_varTemplateSubject": {
+          "runAfter": {
+            "Initialize_varAdminEmail": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varTemplateSubject",
+                "type": "string",
+                "value": "@{coalesce(first(outputs('Get_Email_Template')?['body/value'])?['ppmf_subject'], '[PPMF] {{Count}} solution(s) deleted')}"
+              }
+            ]
+          }
+        },
+        "Initialize_varTemplateBody": {
+          "runAfter": {
+            "Initialize_varTemplateSubject": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varTemplateBody",
+                "type": "string",
+                "value": "@{coalesce(first(outputs('Get_Email_Template')?['body/value'])?['ppmf_body'], '<p><b>{{Count}}</b> solution(s) were deleted between {{WindowStart}} and {{WindowEnd}} UTC.</p>{{Table}}<p><a href=\"{{RunUrl}}\">View the PPMF run</a></p>')}"
+              }
+            ]
+          }
+        },
+        "Try": {
+          "runAfter": {
+            "Initialize_varTemplateBody": [
+              "Succeeded"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "List_Environments": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "ppmf_environmentses",
+                  "$select": "ppmf_displayname,ppmf_environmentname,ppmf_instanceurl,ppmf_environmenttype",
+                  "$filter": "ppmf_enabled eq true and ppmf_instanceurl ne null"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Apply_to_each_Environment": {
+              "runAfter": {
+                "List_Environments": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@outputs('List_Environments')?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Try_Environment": {
+                  "runAfter": {},
+                  "type": "Scope",
+                  "actions": {
+                    "List_Solution_Deletions": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "ListRecordsWithOrganization"
+                        },
+                        "parameters": {
+                          "organization": "@items('Apply_to_each_Environment')?['ppmf_instanceurl']",
+                          "entityName": "msdyn_solutionhistories",
+                          "fetchXml": "<fetch>\n  <entity name=\"msdyn_solutionhistory\">\n    <attribute name=\"msdyn_name\" />\n    <attribute name=\"msdyn_solutionid\" />\n    <attribute name=\"msdyn_solutionversion\" />\n    <attribute name=\"msdyn_publishername\" />\n    <attribute name=\"msdyn_ismanaged\" />\n    <attribute name=\"msdyn_result\" />\n    <attribute name=\"msdyn_starttime\" />\n    <attribute name=\"msdyn_endtime\" />\n    <order attribute=\"msdyn_starttime\" />\n    <filter type=\"and\">\n      <condition attribute=\"msdyn_operation\" operator=\"eq\" value=\"1\" />\n      <condition attribute=\"msdyn_suboperation\" operator=\"eq\" value=\"4\" />\n      <condition attribute=\"msdyn_starttime\" operator=\"last-x-hours\" value=\"2\" />\n    </filter>\n  </entity>\n</fetch>"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "Filter_Deletions_In_Window": {
+                      "runAfter": {
+                        "List_Solution_Deletions": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@coalesce(outputs('List_Solution_Deletions')?['body/value'], json('[]'))",
+                        "where": "@and(greaterOrEquals(ticks(item()?['msdyn_starttime']), ticks(variables('varWindowStart'))), less(ticks(item()?['msdyn_starttime']), ticks(variables('varWindowEnd'))))"
+                      }
+                    },
+                    "Select_Deletion_Rows": {
+                      "runAfter": {
+                        "Filter_Deletions_In_Window": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Select",
+                      "inputs": {
+                        "from": "@body('Filter_Deletions_In_Window')",
+                        "select": {
+                          "environment": "@items('Apply_to_each_Environment')?['ppmf_displayname']",
+                          "solution": "@item()?['msdyn_name']",
+                          "solutionId": "@item()?['msdyn_solutionid']",
+                          "version": "@item()?['msdyn_solutionversion']",
+                          "publisher": "@item()?['msdyn_publishername']",
+                          "isManaged": "@item()?['msdyn_ismanaged']",
+                          "deletedUtc": "@item()?['msdyn_starttime']",
+                          "row": "<tr><td style=\"padding:8px;border:1px solid #dddddd;vertical-align:top\"><a href=\"@{concat('https://make.powerapps.com/environments/', items('Apply_to_each_Environment')?['ppmf_environmentname'], '/solutions')}\" style=\"color:#002868\">@{replace(replace(replace(string(coalesce(items('Apply_to_each_Environment')?['ppmf_displayname'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')}</a></td><td style=\"padding:8px;border:1px solid #dddddd;vertical-align:top\"><b>@{replace(replace(replace(string(coalesce(item()?['msdyn_name'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')}</b></td><td style=\"padding:8px;border:1px solid #dddddd;vertical-align:top\">@{if(equals(item()?['msdyn_ismanaged'], true), 'Managed', 'Unmanaged')}</td><td style=\"padding:8px;border:1px solid #dddddd;vertical-align:top\">@{replace(replace(replace(string(coalesce(item()?['msdyn_solutionversion'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')}</td><td style=\"padding:8px;border:1px solid #dddddd;vertical-align:top\">@{replace(replace(replace(string(coalesce(item()?['msdyn_publishername'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')}</td><td style=\"padding:8px;border:1px solid #dddddd;vertical-align:top\">@{formatDateTime(item()?['msdyn_starttime'], 'yyyy-MM-dd HH:mm')}</td><td style=\"padding:8px;border:1px solid #dddddd;vertical-align:top\">@{if(equals(item()?['msdyn_result'], false), '<span style=\"color:#BF0A30\">Failed</span>', 'Completed')}</td></tr>"
+                        }
+                      }
+                    },
+                    "Append_Deletions": {
+                      "runAfter": {
+                        "Select_Deletion_Rows": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Foreach",
+                      "foreach": "@body('Select_Deletion_Rows')",
+                      "runtimeConfiguration": {
+                        "concurrency": {
+                          "repetitions": 1
+                        }
+                      },
+                      "actions": {
+                        "Append_Deletion": {
+                          "runAfter": {},
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "varDeletions",
+                            "value": "@item()"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "Catch_Environment": {
+                  "runAfter": {
+                    "Try_Environment": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "type": "Scope",
+                  "actions": {
+                    "Increment_varEnvironmentErrors": {
+                      "runAfter": {},
+                      "type": "IncrementVariable",
+                      "inputs": {
+                        "name": "varEnvironmentErrors",
+                        "value": 1
+                      }
+                    },
+                    "Log_Environment_Error": {
+                      "runAfter": {
+                        "Increment_varEnvironmentErrors": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "CreateRecord"
+                        },
+                        "parameters": {
+                          "entityName": "ppmf_logses",
+                          "item/ppmf_componentid": "@take(string(workflow()?['name']), 500)",
+                          "item/ppmf_componentname": "@take(string(workflow()?['tags']?['flowDisplayName']), 500)",
+                          "item/ppmf_correlationid": "@take(string(coalesce(trigger()?['clientTrackingId'], workflow()?['run']?['name'])), 500)",
+                          "item/ppmf_deeplinkurl": "@take(string(variables('varRunUrl')), 500)",
+                          "item/ppmf_environmentname": "@take(string(items('Apply_to_each_Environment')?['ppmf_displayname']), 500)",
+                          "item/ppmf_errorcode": "EnvironmentScanFailed",
+                          "item/ppmf_executionid": "@take(string(workflow()?['run']?['name']), 500)",
+                          "item/ppmf_location": "Try_Environment",
+                          "item/ppmf_ppmflogs1": "Monitor Deletion Events - environment failed",
+                          "item/ppmf_loglevel": 426170002,
+                          "item/ppmf_occurredon": "@utcNow()",
+                          "item/ppmf_solutionname": "Power Platform Monitoring Framework",
+                          "item/ppmf_sourcetype": 426170002,
+                          "item/ppmf_summarymessage": "@take(concat('Failed to read solution history in environment ', string(items('Apply_to_each_Environment')?['ppmf_displayname']), ' (', string(items('Apply_to_each_Environment')?['ppmf_instanceurl']), '). Processing continued with the next environment.'), 500)",
+                          "item/ppmf_technicaldetailsjson": "@take(string(result('Try_Environment')), 500)"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "Check_Any_Deletions": {
+              "runAfter": {
+                "Apply_to_each_Environment": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@length(variables('varDeletions'))",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Select_All_Rows": {
+                  "runAfter": {},
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@variables('varDeletions')",
+                    "select": "@item()?['row']"
+                  }
+                },
+                "Compose_Admin_Body": {
+                  "runAfter": {
+                    "Select_All_Rows": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Compose",
+                  "inputs": "@replace(replace(replace(replace(replace(replace(variables('varTemplateBody'), '{{Count}}', string(length(variables('varDeletions')))), '{{WindowStart}}', formatDateTime(variables('varWindowStart'), 'yyyy-MM-dd HH:mm')), '{{WindowEnd}}', formatDateTime(variables('varWindowEnd'), 'yyyy-MM-dd HH:mm')), '{{EnvironmentCount}}', string(length(outputs('List_Environments')?['body/value']))), '{{RunUrl}}', variables('varRunUrl')), '{{Table}}', concat(variables('varTableHeader'), join(body('Select_All_Rows'), ''), '</table>'))"
+                },
+                "Send_Admin_Alert_Email": {
+                  "runAfter": {
+                    "Compose_Admin_Body": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@variables('varAdminEmail')",
+                      "emailMessage/Subject": "@replace(variables('varTemplateSubject'), '{{Count}}', string(length(variables('varDeletions'))))",
+                      "emailMessage/Body": "<p>@{outputs('Compose_Admin_Body')}</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Log_Deletions": {
+                  "runAfter": {
+                    "Send_Admin_Alert_Email": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord"
+                    },
+                    "parameters": {
+                      "entityName": "ppmf_logses",
+                      "item/ppmf_componentid": "@take(string(workflow()?['name']), 500)",
+                      "item/ppmf_componentname": "@take(string(workflow()?['tags']?['flowDisplayName']), 500)",
+                      "item/ppmf_correlationid": "@take(string(coalesce(trigger()?['clientTrackingId'], workflow()?['run']?['name'])), 500)",
+                      "item/ppmf_deeplinkurl": "@take(string(variables('varRunUrl')), 500)",
+                      "item/ppmf_environmentname": "All",
+                      "item/ppmf_errorcode": "SolutionDeletionsFound",
+                      "item/ppmf_executionid": "@take(string(workflow()?['run']?['name']), 500)",
+                      "item/ppmf_location": "Check_Any_Deletions",
+                      "item/ppmf_ppmflogs1": "Monitor Deletion Events - solution deletions found",
+                      "item/ppmf_loglevel": 426170001,
+                      "item/ppmf_occurredon": "@utcNow()",
+                      "item/ppmf_solutionname": "Power Platform Monitoring Framework",
+                      "item/ppmf_sourcetype": 426170002,
+                      "item/ppmf_summarymessage": "@take(concat('Found ', string(length(variables('varDeletions'))), ' solution deletion(s) between ', variables('varWindowStart'), ' and ', variables('varWindowEnd'), ' across ', string(length(outputs('List_Environments')?['body/value'])), ' environment(s); ', string(variables('varEnvironmentErrors')), ' environment(s) failed to scan. Alert email: ', string(coalesce(outputs('Send_Admin_Alert_Email')?['statusCode'], 'not sent')), '.'), 500)",
+                      "item/ppmf_technicaldetailsjson": "@take(string(variables('varDeletions')), 500)"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
+        },
+        "Catch": {
+          "runAfter": {
+            "Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "Filter_Try_Failures": {
+              "runAfter": {},
+              "type": "Query",
+              "inputs": {
+                "from": "@result('Try')",
+                "where": "@or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"
+              }
+            },
+            "Set_varError": {
+              "runAfter": {
+                "Filter_Try_Failures": [
+                  "Succeeded"
+                ]
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varError",
+                "value": "Action '@{coalesce(first(body('Filter_Try_Failures'))?['name'], 'Unknown')}' failed: @{coalesce(first(body('Filter_Try_Failures'))?['error']?['message'], first(body('Filter_Try_Failures'))?['outputs']?['body']?['error']?['message'], 'See technical details in the Logs table')}"
+              }
+            },
+            "Log_Flow_Error": {
+              "runAfter": {
+                "Set_varError": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord"
+                },
+                "parameters": {
+                  "entityName": "ppmf_logses",
+                  "item/ppmf_componentid": "@take(string(workflow()?['name']), 500)",
+                  "item/ppmf_componentname": "@take(string(workflow()?['tags']?['flowDisplayName']), 500)",
+                  "item/ppmf_correlationid": "@take(string(coalesce(trigger()?['clientTrackingId'], workflow()?['run']?['name'])), 500)",
+                  "item/ppmf_deeplinkurl": "@take(string(variables('varRunUrl')), 500)",
+                  "item/ppmf_environmentname": "All",
+                  "item/ppmf_errorcode": "@take(string(coalesce(first(body('Filter_Try_Failures'))?['error']?['code'], first(body('Filter_Try_Failures'))?['code'], 'Unknown')), 500)",
+                  "item/ppmf_executionid": "@take(string(workflow()?['run']?['name']), 500)",
+                  "item/ppmf_location": "@take(string(coalesce(first(body('Filter_Try_Failures'))?['name'], 'Try')), 500)",
+                  "item/ppmf_ppmflogs1": "Monitor Deletion Events - run failed",
+                  "item/ppmf_loglevel": 426170002,
+                  "item/ppmf_occurredon": "@utcNow()",
+                  "item/ppmf_solutionname": "Power Platform Monitoring Framework",
+                  "item/ppmf_sourcetype": 426170002,
+                  "item/ppmf_summarymessage": "@take(variables('varError'), 500)",
+                  "item/ppmf_technicaldetailsjson": "@take(string(body('Filter_Try_Failures')), 500)"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Send_Failure_Alert": {
+              "runAfter": {
+                "Log_Flow_Error": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@variables('varAdminEmail')",
+                  "emailMessage/Subject": "[PPMF] Monitor Deletion Events flow failed",
+                  "emailMessage/Body": "<p>The <b>@{workflow()?['tags']?['flowDisplayName']}</b> flow failed.</p><p><b>Error:</b> @{variables('varError')}</p><p><a href='@{variables('varRunUrl')}'>Open the failed run</a></p>",
+                  "emailMessage/Importance": "High"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Terminate_Failed": {
+              "runAfter": {
+                "Send_Failure_Alert": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "MonitorDeletionEventsFailed",
+                  "message": "@variables('varError')"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

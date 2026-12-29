@@ -3,15 +3,16 @@ message: "If you use this software, please cite it as below."
 title: "Power Platform Monitoring Framework (PPMF)"
 abstract: >-
   A low-code monitoring framework for Microsoft Power Platform that detects broken
-  connections across environments, resolves the cloud flows and canvas apps they
-  affect, notifies each connection owner with remediation steps, and records all
-  activity in a structured Dataverse log.
+  connections and the cloud flows and canvas apps they affect, failed flow runs,
+  expiring app registration credentials and service account passwords, and deleted
+  solutions across environments, notifies the owners, and records all activity in a
+  structured Dataverse log.
 authors:
   - given-names: "Manjunath"
     family-names: "Gundala"
 type: software
-version: "1.0.1.0"
-date-released: "2026-11-24"
+version: "1.1.0.0"
+date-released: "2026-12-29"
 license: MIT
 repository-code: "https://github.com/manjugundala/PPMF"
 keywords:

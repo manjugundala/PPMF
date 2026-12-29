@@ -45,8 +45,8 @@ person who can actually re-authenticate the connection.
 
 ### 3. Admin-controlled scope
 
-Every environment is discovered automatically, but monitoring is opt-out per environment
-through a simple switch. Re-running discovery never overrides an administrator's choice.
+Every environment is discovered automatically, but monitoring is opt-in: a new environment
+starts off, and one switch turns it on. Each monitor can also be turned off from the app. Re-running discovery never overrides an administrator's choice.
 
 ### 4. Production-grade error handling in low code
 
@@ -74,7 +74,7 @@ PPMF works at a different level and for a different goal:
 | Which flows will fail because of it? | Per **connection**: exact match through connection references and flow definitions |
 | Which apps are likely to fail? | Same connector **and** same owner (heuristic, labeled as such) |
 | Who must act, and how? | Each owner gets only their own list, with a direct fix link |
-| Which environments are in scope? | Every discovered environment, with a per-environment opt-out |
+| Which environments are in scope? | Every environment is discovered; admins choose which to monitor |
 
 PPMF is intended to sit alongside governance tooling such as the CoE Starter Kit, focusing
 narrowly on operational health and fast remediation. It ships as one small solution with no

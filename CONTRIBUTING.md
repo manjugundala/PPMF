@@ -9,15 +9,22 @@ Open an [issue](https://github.com/manjugundala/PPMF/issues) with:
 - your solution version.
 
 ## Change the solution
-1. Import `solution/PPMF_<version>.zip` (unmanaged) into a **development** environment.
+1. Download `PPMF_<version>.zip` (unmanaged) from [Releases](https://github.com/manjugundala/PPMF/releases/latest) and import it into a **development** environment.
 2. Make your changes inside the **Power Platform Monitoring Framework** solution.
 3. Follow the existing patterns:
    - Try/Catch scopes with logging to **PPMF | Logs**; truncate log values to 500 characters.
    - Read settings from **PPMF | Configuration**; respect **Environments → Enabled**.
    - Use `BrandTheme` colors in apps.
-4. Increase the solution version, export **unmanaged and managed**, and unpack the
-   unmanaged zip into `src/` (`pac solution unpack --zipfile ... --folder src --packagetype Unmanaged`).
-5. Update `CHANGELOG.md` and the docs, then open a pull request.
+4. Run **Solution checker** and fix any critical or high findings.
+5. Update the source in `src/`, `CHANGELOG.md` and the docs, then open a pull request.
+   Attach the exported unmanaged zip to the pull request; don't commit it.
+
+## Release checklist (maintainers)
+1. Set the solution version and the version label in the app to the same number.
+2. Publish the app, then export **managed and unmanaged** at that version.
+3. Check both zips for email addresses, tenant IDs and secrets.
+4. Update `CHANGELOG.md`, `CITATION.cff`, the README badge and `src/`.
+5. Create a release tagged `v<solution version>` with both zips and `SHA256SUMS.txt`.
 
 ## Code of conduct
 Be respectful and constructive.

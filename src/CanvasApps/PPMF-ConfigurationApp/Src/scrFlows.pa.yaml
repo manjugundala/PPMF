@@ -1,0 +1,498 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrFlows:
+    Properties:
+      Fill: =BrandTheme.Background
+      OnVisible: =Refresh(Processes)
+    Children:
+      - cfgTopBar_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Primary
+            Height: =48
+            Width: =Parent.Width
+          Children:
+            - cfglblBrand_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Bold
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="PPMF"
+                  Width: =52
+                  X: =56
+            - cfglblProduct_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorFade(BrandTheme.White, 10%)
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Power Platform Monitoring Framework"
+                  Width: =360
+                  X: =122
+            - cfglblUser_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: =User().FullName
+                  Width: =280
+                  X: =Parent.Width - 64 - 280
+            - cfgbtnAvatar_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =BrandTheme.White
+                  Fill: =BrandTheme.Accent
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverColor: =BrandTheme.White
+                  HoverFill: =BrandTheme.Accent
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PressedColor: =BrandTheme.White
+                  PressedFill: =BrandTheme.Accent
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =9
+                  Text: =Upper(Left(User().FullName, 1) & Mid(User().FullName, Find(" ", User().FullName & " ") + 1, 1))
+                  Width: =32
+                  X: =Parent.Width - 52
+                  Y: =8
+            - cfgicoMenu_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Toggle navigation"
+                  Color: =BrandTheme.White
+                  FocusedBorderColor: =BrandTheme.Primary
+                  Height: =20
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(varNavCollapsed, !varNavCollapsed)
+                  TabIndex: =0
+                  Tooltip: ="Collapse or expand navigation"
+                  Width: =20
+                  X: =18
+                  Y: =14
+            - cfgrecBrandSep_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorFade(BrandTheme.White, 60%)
+                  Height: =16
+                  Width: =1
+                  X: =110
+                  Y: =16
+            - cfgrecTopAccent_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Accent
+                  Height: =3
+                  Width: =Parent.Width
+                  Y: =45
+      - cfgNav_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.White
+            Height: =Parent.Height - 48
+            Width: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - cfgrecNavDivider_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Border
+                  Height: =Parent.Height
+                  Width: =1
+                  X: =Parent.Width - 1
+            - cfggalNav_1:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Navigation"
+                  Fill: =RGBA(0,0,0,0)
+                  Height: =264
+                  Items: |-
+                    =Table({Key: "home", Label: "Home", Icon: Icon.Home}, {Key: "config", Label: "Configuration", Icon: Icon.Settings}, {Key: "sa", Label: "Service accounts", Icon: Icon.People}, {Key: "apps", Label: "App registrations", Icon: Icon.DetailList}, {Key: "subs", Label: "Subscriptions", Icon: Icon.Bell})
+                  OnSelect: =Switch(ThisItem.Key, "home", Navigate(scrHome, ScreenTransition.None), "config", Navigate(scrFlows, ScreenTransition.None), "sa", Navigate(scrServiceAccounts, ScreenTransition.None), "apps", Navigate(scrMonitoredApps, ScreenTransition.None), "subs", Navigate(scrSubscriptions, ScreenTransition.None), "app", Navigate(scrAppRegistration, ScreenTransition.None))
+                  ShowScrollbar: =false
+                  TabIndex: '=0   '
+                  TemplateFill: =RGBA(0,0,0,0)
+                  TemplateSize: =44
+                  Width: =Parent.Width - 1
+                  Y: =12
+                Children:
+                  - cfgbtnNavBg_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        DisabledFill: =Self.Fill
+                        DisplayMode: =DisplayMode.View
+                        Fill: =If(ThisItem.Key = "config", BrandTheme.PrimaryLight, RGBA(0,0,0,0))
+                        HoverFill: =Self.Fill
+                        PressedFill: =Self.Fill
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+                  - cfglblNav_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.Key = "config", BrandTheme.Primary, BrandTheme.Text)
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =If(ThisItem.Key = "config", FontWeight.Semibold, FontWeight.Normal)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =ThisItem.Label
+                        Visible: =!varNavCollapsed
+                        Width: =Parent.TemplateWidth - 68
+                        X: =52
+                        Y: =2
+                  - cfgrecNavSel_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Accent
+                        Height: =20
+                        Visible: =ThisItem.Key = "config"
+                        Width: =3
+                        X: =8
+                        Y: =12
+                  - cfgicoNav_1:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =If(ThisItem.Key = "config", BrandTheme.Primary, BrandTheme.TextSecondary)
+                        Height: =20
+                        Icon: =ThisItem.Icon
+                        Width: =20
+                        X: =20
+                        Y: =12
+                  - cfgbtnNavItem_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        HoverFill: =RGBA(0, 40, 104, 0.06)
+                        OnSelect: =Select(Parent)
+                        PressedFill: =RGBA(0, 40, 104, 0.12)
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Tooltip: =ThisItem.Label
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+            - cfglblVersion_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =9
+                  Text: ="PPMF v1.1.0"
+                  Visible: =!varNavCollapsed
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =Parent.Height - 40
+      - cfgContent_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Background
+            Height: =Parent.Height - 48
+            Width: =Parent.Width - If(varNavCollapsed, 56, 232)
+            X: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - cfglblPageTitle_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.Text
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: ="Monitoring flows"
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =24
+            - cfgBtnGraph_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorFade(Self.Fill, -15%)
+                  BorderThickness: =1
+                  Color: =BrandTheme.Primary
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  Fill: =Color.White
+                  Font: =cfglblPageTitle_1.Font
+                  Height: =32
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =BrandTheme.PrimaryDark
+                  HoverFill: =BrandTheme.PrimaryLight
+                  OnSelect: =Navigate(scrConfiguration)
+                  PressedBorderColor: =Self.Fill
+                  PressedColor: =Self.Fill
+                  PressedFill: =Self.Color
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =10.5
+                  Text: ="Back to Configuration"
+                  Width: =210
+                  X: =Parent.Width - Self.Width - 32
+                  Y: =28
+            - cfglblPageSub_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Turn each PPMF flow on or off. Changes take effect right away."
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =60
+            - cfgEnv_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =Parent.Height - 132
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =Parent.Width - 64
+                  X: =32
+                  Y: =100
+                Children:
+                  - cfgEnvTitle_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Flows"
+                        Width: =Parent.Width - 360
+                        X: =24
+                        Y: =20
+                  - cfgEnvSub_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: =CountRows(Filter(cfgGalEnv_1.AllItems, Status = 'Status (Processes)'.Activated)) & " of " & CountRows(cfgGalEnv_1.AllItems) & " flows are on. A flow that is off runs no checks and sends no alerts."
+                        Width: =Parent.Width - 360
+                        X: =24
+                        Y: =46
+                  - cfgEnvHead_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Neutral
+                        Height: =36
+                        Width: =Parent.Width
+                        Y: =80
+                  - cfgHdEnv_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="FLOW"
+                        Width: =(Parent.Width - 48) * 0.34
+                        X: =24
+                        Y: =80
+                  - cfgHdId_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="WHAT IT DOES"
+                        Width: =(Parent.Width - 48) * 0.34
+                        X: =24 + (Parent.Width - 48) * 0.5
+                        Y: =80
+                  - cfgHdMon_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =8.25
+                        Text: ="STATUS"
+                        Width: =(Parent.Width - 48) * 0.16
+                        X: =24 + (Parent.Width - 48) * 0.84
+                        Y: =80
+                  - cfgGalEnv_1:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AccessibleLabel: ="Environments"
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =Parent.Height - 124
+                        Items: =Sort(Filter(Processes, StartsWith('Process Name', "PPMF |") && Category = 'Category (Processes)'.'Modern Flow' && Type = 'Type (Processes)'.Definition && 'Process Name' <> "PPMF | Inventory Flow" && 'Process Name' <> "PPMF | Logger Flow" && !StartsWith('Process Name', "PPMF | Setup")), 'Process Name')
+                        TabIndex: '=0   '
+                        TemplateFill: =RGBA(0,0,0,0)
+                        TemplateSize: =52
+                        Width: =Parent.Width
+                        Y: =116
+                      Children:
+                        - cfgLblEnvName_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              FontWeight: =FontWeight.Semibold
+                              Height: =52
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10.5
+                              Text: |-
+                                =Substitute(Substitute(ThisItem.'Process Name', "PPMF | ", ""), " | ", ": ")
+                              Width: =cfgLblEnvId_1.X - Self.X - 16
+                              X: =24
+                        - cfgLblEnvId_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Font: =cfgLblEnvName_1.Font
+                              Height: =52
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: |-
+                                =With({n: ThisItem.'Process Name'}, If("Credential" in n, "Warns before an app registration secret or certificate expires.", "Password" in n, "Warns before a service account password expires.", "Broken" in n, "Finds connections that stopped working.", "Production" in n, "Reports failed production flow runs.", "Daily Refresh" in n, "Updates the environment and solution lists every day.", "Deletion" in n, "Emails admins when a solution is deleted.", Coalesce(ThisItem.Description, "No description")))
+                              Width: =(Parent.TemplateWidth - 48) * 0.34 - 16
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.5
+                        - cfgTglEnv_1:
+                            Control: Classic/Toggle@2.1.0
+                            Properties:
+                              AccessibleLabel: ="Turn on " & ThisItem.'Process Name'
+                              Color: =BrandTheme.Text
+                              Default: =ThisItem.Status = 'Status (Processes)'.Activated
+                              FalseFill: =BrandTheme.BorderStrong
+                              FalseText: ="Disabled"
+                              FocusedBorderColor: =BrandTheme.Primary
+                              Font: =BrandTheme.FontBody
+                              HandleFill: =BrandTheme.White
+                              Height: =24
+                              OnChange: |-
+                                =If(Self.Value <> (ThisItem.Status = 'Status (Processes)'.Activated), IfError(Patch(Processes, ThisItem, {Status: If(Self.Value, 'Status (Processes)'.Activated, 'Status (Processes)'.Draft), 'Status Reason': If(Self.Value, 'Status Reason (Processes)'.Activated, 'Status Reason (Processes)'.Draft)}), Notify("Couldn't change this flow: " & FirstError.Message, NotificationType.Error); Reset(Self), Notify(Substitute(ThisItem.'Process Name', "PPMF | ", "") & If(Self.Value, " is on.", " is off."), NotificationType.Success, 3000)); Refresh(Processes))
+                              Size: =9.75
+                              TrueFill: =BrandTheme.Primary
+                              TrueText: ="Enabled"
+                              Width: =128
+                              X: =24 + (Parent.TemplateWidth - 48) * 0.84
+                              Y: =14
+                        - cfgRecEnvSep_1:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =BrandTheme.Border
+                              Height: =1
+                              Width: =Parent.TemplateWidth - 48
+                              X: =24
+                              Y: =51
+                  - cfgLblNoEnv_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: ="No PPMF flows found in this environment."
+                        Visible: =IsEmpty(cfgGalEnv_1.AllItems)
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =140

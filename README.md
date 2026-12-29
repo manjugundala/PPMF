@@ -6,13 +6,14 @@
 
 <p align="center">
   Proactive, low-code monitoring for Microsoft Power Platform.<br>
-  Find broken connections <b>and the apps and flows they break</b> across every environment,
-  tell the right people, and log everything in one place.
+  Catch broken connections, failed flows, expiring secrets and passwords, and deleted solutions
+  across every environment, tell the right people, and log everything in one place.
 </p>
 
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/Power%20Platform-Dataverse-002868">
-  <img alt="Solution" src="https://img.shields.io/badge/solution-PPMF%201.0.1.0-BF0D3E">
+  <img alt="Solution" src="https://img.shields.io/badge/solution-PPMF%201.1.0.0-BF0D3E">
+  <a href="https://github.com/manjugundala/PPMF/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-latest%20release-BF0D3E"></a>
   <img alt="License" src="https://img.shields.io/badge/license-MIT-002868">
 </p>
 
@@ -29,7 +30,9 @@ connections, but the platform does not answer the question that matters during a
 > and which apps and flows will fail because of them?"*
 
 PPMF answers that question automatically, every day, across all monitored environments,
-and sends each owner a list of exactly what they need to fix. It is built entirely from
+and sends each owner a list of exactly what they need to fix. It also watches for failed flow
+runs, app registration secrets and certificates about to expire, service account passwords
+about to expire, and deleted solutions. It is built entirely from
 Power Platform's own building blocks (Dataverse, Power Automate, Power Apps), so any
 organization can install it as a single solution, with no servers or custom code to host.
 
@@ -43,15 +46,16 @@ organization can install it as a single solution, with no servers or custom code
 | Email every connection owner their own list, with steps to fix it | Available | same flow |
 | Admin summary email with a table of every finding | Available | same flow |
 | Centralized, structured logging with error details and run links | Available | `PPMF \| Logs` table |
-| Environment inventory (discovers environments, keeps admin choices) | Available | `PPMF \| Inventory Flow` |
-| Admin configuration app (alert recipients, run inventory, enable/disable environments) | Available | `PPMF - Configuration App` |
-| Expiring app-registration secrets and certificates | Roadmap | `Application Users \| Monitor Credential Expiration` |
-| Expiring service-account passwords | Roadmap | `Service Accounts \| Monitor Password Expiration` |
-| Production flow run failures | Roadmap | `Flows \| Monitor Production Failures` |
-| Solution deletion alerts | Roadmap | `Solutions \| Monitor Deletion Events` |
+| Daily report of failed cloud flow runs to admins and flow owners | Available | `PPMF \| Flows \| Monitor Production Failures` |
+| Warnings before app registration secrets and certificates expire | Available | `PPMF \| App Registrations \| Monitor Credential Expiration` |
+| Warnings before service account passwords expire | Available | `PPMF \| Service Accounts \| Monitor Password Expiration` |
+| Hourly alert when a solution is deleted | Available | `PPMF \| Solutions \| Monitor Deletion Events` |
+| Environment and solution inventory (keeps admin choices; new environments start off) | Available | `PPMF \| Inventory Flow`, `PPMF \| Inventory \| Daily Refresh` |
+| Admin app: dashboard, recipients, environments, service accounts, app registrations, flow on/off switches | Available | `PPMF - Configuration App` |
+| Subscribe people to a solution | Preview: subscriptions are saved, alerts are not sent yet | `PPMF - Configuration App` |
+| Alerts to solution subscribers | Roadmap | |
 
-The roadmap flows ship in the solution as placeholders so the structure is in place.
-See [docs/roadmap.md](docs/roadmap.md).
+For what comes next, see [docs/roadmap.md](docs/roadmap.md).
 
 ## How it works
 
@@ -61,12 +65,19 @@ flowchart TB
     APP -->|"recipients"| CFG[("Configuration")]
     APP -->|"enable / disable"| ENV[("Environments")]
     APP -->|"run inventory"| INV["Inventory Flow"]
+    APP -->|"accounts, apps, owners"| REG[("Service Accounts<br/>App Registrations")]
     INV -->|"discover environments"| ENV
-    CFG --> DET["Detect Broken Connections<br/>(daily)"]
+    CFG --> DET["Environment monitors<br/>broken connections, failed flows,<br/>deleted solutions"]
+    CFG --> EXP["Expiry monitors<br/>secrets, certificates, passwords"]
     ENV -->|"enabled only"| DET
+    REG -->|"enabled only"| EXP
+    EXP <-->|"expiry dates only"| GRAPH["Microsoft Graph"]
     DET <-->|"connections, apps"| API["Power Platform admin APIs"]
-    DET <-->|"flows, connection references"| EDV["Each environment's Dataverse"]
-    DET -->|"personal fix list"| OWN(["Connection owners"])
+    DET <-->|"flows, runs, solution history"| EDV["Each environment's Dataverse"]
+    DET -->|"personal list"| OWN(["Owners"])
+    EXP -->|"expiry warning"| OWN
+    EXP -->|"summary"| ADM
+    EXP -->|"every run"| LOG
     DET -->|"summary"| ADM(["Admin recipients"])
     DET -->|"every run"| LOG[("Logs")]
     INV -.->|"errors"| LOG
@@ -77,13 +88,14 @@ A deeper walkthrough, with sequence and data-model diagrams, is in
 
 ## Quick start
 
-1. **Install:** import `solution/PPMF_1_0_1_0_managed.zip` into a monitoring environment
-   and connect the three connection references when prompted (Dataverse, Power Apps for Admins,
-   Office 365 Outlook). → [docs/installation.md](docs/installation.md)
+1. **Install:** download `PPMF_1_1_0_0_managed.zip` from the
+   [latest release](https://github.com/manjugundala/PPMF/releases/latest), import it into a monitoring
+   environment, and choose a connection for each connection reference when prompted. → [docs/installation.md](docs/installation.md)
 2. **Configure:** open **PPMF - Configuration App**, enter the admin email addresses,
    and click **Run inventory now**. → [docs/configuration.md](docs/configuration.md)
-3. **Choose environments:** switch on the environments you want monitored.
-4. **Done.** The scan runs daily. Results arrive by email and are written to **PPMF | Logs**.
+3. **Choose what to monitor:** switch on environments (new ones start off), and add your service
+   accounts and app registrations with their owners.
+4. **Done.** The monitors run on schedule. Results arrive by email and are written to **PPMF | Logs**.
 
 > PPMF needs a Power Platform administrator (or Dynamics 365 administrator) account
 > for the admin connectors. See [Permissions](docs/installation.md#permissions).
@@ -106,8 +118,8 @@ A deeper walkthrough, with sequence and data-model diagrams, is in
 
 ```
 PPMF/
-├── solution/                 Exported solution packages (managed + unmanaged)
-├── src/                      Unpacked unmanaged solution (readable source)
+├── solution/                 Which package to download (the zips are in Releases)
+├── src/                      Readable source extracted from the unmanaged solution
 ├── docs/                     Documentation and diagrams
 ├── power-apps/theme/         Reusable Power Apps theme (BrandTheme)
 ├── brand/                    Icons, favicon, social preview, colors

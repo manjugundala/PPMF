@@ -1,6 +1,6 @@
 # Architecture
 
-PPMF is a single Dataverse solution (`PPMF`, publisher prefix `ppmf_`) made of three
+PPMF is a single Dataverse solution (`PPMF`, publisher prefix `ppmf_`) made of eight
 tables, cloud flows, one canvas app, and connection references. Nothing runs outside
 Power Platform.
 
@@ -15,12 +15,16 @@ flowchart TB
             T2[("ppmf_environments<br/>PPMF | Environments")]
             T3[("ppmf_logs<br/>PPMF | Logs")]
             T4[("ppmf_emailtemplates<br/>PPMF | Email Templates")]
+            T5[("ppmf_serviceaccount<br/>PPMF | Service Account")]
+            T6[("ppmf_appregistration<br/>PPMF | App Registration")]
+            T7[("ppmf_subscription<br/>PPMF | Subscription")]
+            T8[("ppmf_finding<br/>PPMF | Finding (reserved)")]
         end
         subgraph Flows["Cloud flows"]
-            F1["Inventory Flow"]
+            F1["Inventory Flow + Daily Refresh"]
             F2["Connections | Detect Broken Connections"]
-            F3["Logger Flow (child)"]
-            F4["Roadmap monitors (placeholders)"]
+            F3["Flows | Monitor Production Failures<br/>Solutions | Monitor Deletion Events"]
+            F4["App Registrations | Monitor Credential Expiration<br/>Service Accounts | Monitor Password Expiration"]
         end
         A1["PPMF - Configuration App"]
         subgraph Refs["Connection references"]
@@ -28,14 +32,19 @@ flowchart TB
             R2["Power Apps for Admins"]
             R3["Office 365 Outlook"]
             R4["Power Platform for Admins V2"]
+            R5["HTTP with Microsoft Entra ID"]
         end
     end
-    A1 --> T1 & T2
+    A1 --> T1 & T2 & T5 & T6 & T7
     A1 --> F1
     F1 --> T2 & T3
     F2 --> T1 & T2 & T3
     F1 -.-> R4 & R1
+    F3 --> T1 & T2 & T3 & T4
+    F4 --> T1 & T3 & T4 & T5 & T6
     F2 -.-> R1 & R2 & R3
+    F3 -.-> R1 & R3
+    F4 -.-> R1 & R3 & R5
 ```
 
 | Component | Type | Purpose |
@@ -43,10 +52,20 @@ flowchart TB
 | `PPMF \| Configuration` | Table | Framework settings (admin email recipients, last inventory run). One row named `Default`. |
 | `PPMF \| Environments` | Table | One row per environment, with an **Enabled** switch that controls monitoring. |
 | `PPMF \| Logs` | Table | Structured log of every run, warning and error. |
-| `PPMF \| Email Templates` | Table | Reusable email subjects and bodies (reserved for future monitors). |
+| `PPMF \| Email Templates` | Table | Optional email subjects and bodies. |
+| `PPMF \| Service Account` | Table | Accounts whose passwords are watched, with owners. |
+| `PPMF \| App Registration` | Table | App registrations whose credentials are watched, with owners. |
+| `PPMF \| Subscription` | Table | Who follows which solution (alerts not sent yet). |
+| `PPMF \| Finding` | Table | Reserved for future use. |
 | `PPMF \| Inventory Flow` | Instant flow (Power Apps trigger) | Discovers environments and upserts them into **Environments**. |
 | `PPMF \| Connections \| Detect Broken Connections` | Scheduled flow (daily) | Finds broken connections, maps their impact, notifies owners and admins, logs results. |
-| `PPMF - Configuration App` | Canvas app | Admin UI for settings, inventory and environment selection. |
+| `PPMF \| Flows \| Monitor Production Failures` | Scheduled flow (daily) | Reports failed cloud flow runs. |
+| `PPMF \| App Registrations \| Monitor Credential Expiration` | Scheduled flow (daily) | Warns before secrets and certificates expire. |
+| `PPMF \| Service Accounts \| Monitor Password Expiration` | Scheduled flow (daily) | Warns before passwords expire. |
+| `PPMF \| Solutions \| Monitor Deletion Events` | Scheduled flow (hourly) | Alerts admins when a solution is deleted. |
+| `PPMF \| Inventory \| Daily Refresh` | Scheduled flow (ships off) | Runs the inventory every day. |
+| `PPMF \| Setup \| Initialize Framework` | Instant flow | Optional setup and validation. |
+| `PPMF - Configuration App` | Canvas app | Dashboard and admin UI for every setting and monitor. |
 
 ## End-to-end: detecting broken connections
 
@@ -122,7 +141,8 @@ flowchart LR
 
 ## Error-handling model
 
-Every flow follows the same Try / Catch / Log pattern:
+The monitors follow the same Try / Catch / Log pattern. The credential monitor logs a failed run
+without the alert email:
 
 ```mermaid
 flowchart TB
@@ -151,6 +171,10 @@ flowchart LR
     S -->|Run inventory<br/>after confirmation| INV["Inventory Flow"]
     INV -->|status, message| S
     S -->|Enabled switch| ENV[("Environments")]
+    U --> P["Service accounts, app registrations,<br/>subscriptions"]
+    P -->|"validated, no duplicates"| TB[("PPMF tables")]
+    S --> M["Monitoring flows"]
+    M -->|"on / off"| WF[("Dataverse Processes table")]
 ```
 
 The app uses a single global theme record (`BrandTheme`, set in `App.OnStart`) in
@@ -162,4 +186,6 @@ Texas-flag colors. See [power-apps/theme](../power-apps/theme).
   Power Platform administrator rights to list connections and apps in every environment,
   and read access to each environment's Dataverse to resolve flows.
 - Owners only receive their **own** connections; admins receive the full summary.
-- No credentials, tokens or secrets are stored in PPMF tables.
+- No credentials, tokens or secrets are stored in PPMF tables. From Microsoft Graph, PPMF keeps
+  only names, dates and status.
+- The Monitoring flows page works with the signed-in user's own Dataverse permissions.

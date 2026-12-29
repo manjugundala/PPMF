@@ -1,0 +1,418 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_powerplatformadminv2": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedpowerplatformadminv2_6b408"
+        },
+        "api": {
+          "name": "shared_powerplatformadminv2"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ppmf_sharedcommondataserviceforapps_0b9dc"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "eae3c801-2906-46ba-b89f-c2518f7d7b35"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Try_Environments": {
+          "actions": {
+            "Retrieve_a_list_of_environments_(preview)": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "ae181119-bcc0-4e01-8376-e836df376a1a"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_powerplatformadminv2",
+                  "operationId": "ListEnvironmentsForUser",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerplatformadminv2"
+                },
+                "parameters": {
+                  "api-version": "2024-10-01"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Apply_to_each": {
+              "foreach": "@outputs('Retrieve_a_list_of_environments_(preview)')?['body/value']",
+              "actions": {
+                "List_rows": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "c1510358-00c4-450f-930b-038ed1063a2e"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ppmf_environmentses",
+                      "$select": "ppmf_displayname,ppmf_environmentname,ppmf_environmentsid,ppmf_solutionsjson",
+                      "$filter": "(ppmf_environmentname eq '@{items('Apply_to_each')?['id']}')",
+                      "$top": 1
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Condition": {
+                  "actions": {
+                    "For_each": {
+                      "foreach": "@outputs('List_rows')?['body/value']",
+                      "actions": {
+                        "Update_a_row": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "470b283d-a6f0-49b3-a55e-51e97e243ca1"
+                          },
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "ppmf_environmentses",
+                              "recordId": "@items('For_each')?['ppmf_environmentsid']",
+                              "item/ppmf_displayname": "@items('Apply_to_each')?['displayName']",
+                              "item/ppmf_environmentname": "@items('Apply_to_each')?['id']",
+                              "item/ppmf_environmenttype": "@items('Apply_to_each')?['type']",
+                              "item/ppmf_solutionsjson": "@if(equals(actions('List_Solutions')?['status'],'Succeeded'),string(outputs('List_Solutions')?['body/value']),first(outputs('List_rows')?['body/value'])?['ppmf_solutionsjson'])"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        }
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "44d3681d-4c9e-4216-9da7-1caec7535343"
+                      },
+                      "type": "Foreach"
+                    }
+                  },
+                  "runAfter": {
+                    "List_Solutions": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "else": {
+                    "actions": {
+                      "Add_a_new_row": {
+                        "runAfter": {},
+                        "metadata": {
+                          "operationMetadataId": "f5e021c1-8c57-4204-b785-ec0bec814d59"
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "ppmf_environmentses",
+                            "item/ppmf_displayname": "@items('Apply_to_each')?['displayName']",
+                            "item/ppmf_enabled": false,
+                            "item/ppmf_environmentname": "@items('Apply_to_each')?['id']",
+                            "item/ppmf_environmenttype": "@items('Apply_to_each')?['type']",
+                            "item/ppmf_instanceurl": "@items('Apply_to_each')?['url']",
+                            "item/ppmf_solutionsjson": "@if(equals(actions('List_Solutions')?['status'],'Succeeded'),string(outputs('List_Solutions')?['body/value']),'')"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        }
+                      },
+                      "Log_New_Environment": {
+                        "runAfter": {
+                          "Add_a_new_row": [
+                            "Succeeded"
+                          ]
+                        },
+                        "metadata": {
+                          "operationMetadataId": "23622dc3-fafc-4ee3-b1f0-b8af7e312856"
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "ppmf_logses",
+                            "item/ppmf_componentid": "@take(string(workflow()?['name']), 500)",
+                            "item/ppmf_componentname": "@take(string(workflow()?['tags']?['flowDisplayName']), 500)",
+                            "item/ppmf_environmentname": "@take(string(items('Apply_to_each')?['displayName']), 500)",
+                            "item/ppmf_executionid": "@take(string(workflow()?['run']?['name']), 500)",
+                            "item/ppmf_location": "Add_a_new_row",
+                            "item/ppmf_ppmflogs1": "Inventory - new environment discovered",
+                            "item/ppmf_loglevel": 426170000,
+                            "item/ppmf_occurredon": "@utcNow()",
+                            "item/ppmf_solutionname": "Power Platform Monitoring Framework",
+                            "item/ppmf_sourcetype": 426170002,
+                            "item/ppmf_summarymessage": "@take(concat('New environment ', string(items('Apply_to_each')?['displayName']), ' (', string(items('Apply_to_each')?['type']), ') was added to PPMF as Disabled. Turn it on in the Configuration app to monitor it.'), 2000)"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        }
+                      }
+                    }
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "greaterOrEquals": [
+                          "@length(outputs('List_rows')?['body/value'])",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "f204d279-1d6b-424c-a063-56724c23fc6d"
+                  },
+                  "type": "If"
+                },
+                "List_Solutions": {
+                  "runAfter": {
+                    "List_rows": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "5d447110-6c0e-4706-9eaf-149f6a71fec3"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecordsWithOrganization",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "organization": "@items('Apply_to_each')?['url']",
+                      "entityName": "solutions",
+                      "$select": "friendlyname,uniquename,solutionid,version,ismanaged",
+                      "$filter": "isvisible eq true and uniquename ne 'Default'",
+                      "$orderby": "friendlyname asc"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "Retrieve_a_list_of_environments_(preview)": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "3c1d6dfb-2fc5-484f-810f-5ac57b7214d6"
+              },
+              "type": "Foreach"
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "0f034fe6-caf0-4cf9-8ee8-70ad87b153b8"
+          },
+          "type": "Scope"
+        },
+        "Catch_-_Environments": {
+          "actions": {
+            "Filter_Failures": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "ce4e9790-99c0-4d70-89dd-95913411487c"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@result('Try_Environments')",
+                "where": "@or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"
+              }
+            },
+            "Log_Inventory_Error": {
+              "runAfter": {
+                "Filter_Failures": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "2c77dcba-8abb-4f5c-908a-8455aa8954a1"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ppmf_logses",
+                  "item/ppmf_componentid": "@workflow()?['name']",
+                  "item/ppmf_componentname": "@take(string(workflow()?['tags']?['flowDisplayName']), 500)",
+                  "item/ppmf_correlationid": "@workflow()?['run']?['name']",
+                  "item/ppmf_deeplinkurl": "@take(string(concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])), 500)",
+                  "item/ppmf_environmentname": "All",
+                  "item/ppmf_errorcode": "@take(string(coalesce(first(body('Filter_Failures'))?['error']?['code'], first(body('Filter_Failures'))?['code'], 'Unknown')), 500)",
+                  "item/ppmf_executionid": "@workflow()?['run']?['name']",
+                  "item/ppmf_location": "@take(string(coalesce(first(body('Filter_Failures'))?['name'], 'Try_Environments')), 500)",
+                  "item/ppmf_ppmflogs1": "Inventory Flow - run failed",
+                  "item/ppmf_loglevel": 426170002,
+                  "item/ppmf_occurredon": "@utcNow()",
+                  "item/ppmf_solutionname": "Power Platform Monitoring Framework",
+                  "item/ppmf_sourcetype": 426170002,
+                  "item/ppmf_summarymessage": "@take(string(concat('Environment inventory failed at ', coalesce(first(body('Filter_Failures'))?['name'], 'unknown step'), ': ', coalesce(first(body('Filter_Failures'))?['error']?['message'], 'see technical details'))), 500)",
+                  "item/ppmf_technicaldetailsjson": "@take(string(body('Filter_Failures')), 500)"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Respond_Failure": {
+              "runAfter": {
+                "Log_Inventory_Error": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "8132aa7b-a445-4889-8c92-1e97205e1f9d"
+              },
+              "type": "Response",
+              "kind": "PowerApp",
+              "inputs": {
+                "statusCode": 200,
+                "body": {
+                  "status": "Failed",
+                  "message": "Inventory failed: @{take(coalesce(first(body('Filter_Failures'))?['error']?['message'], 'see the PPMF Logs table'), 300)}"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "title": "status",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    },
+                    "message": {
+                      "title": "message",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "Terminate_Failed": {
+              "runAfter": {
+                "Respond_Failure": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "20f429c5-e174-4d8d-bc16-11945b84bc12"
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "InventoryFailed",
+                  "message": "Environment inventory failed"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Try_Environments": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "1ea430ea-92bb-47d6-a849-40bded3807c1"
+          },
+          "type": "Scope"
+        },
+        "Respond_Success": {
+          "runAfter": {
+            "Try_Environments": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e027c4cd-2cae-47b9-af71-e5d2dde6b0fc"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "status": "Succeeded",
+              "message": "Inventory complete: @{length(outputs('Retrieve_a_list_of_environments_(preview)')?['body/value'])} environment(s) processed."
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "title": "status",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "message": {
+                  "title": "message",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,1130 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrHome:
+    Properties:
+      Fill: =BrandTheme.Background
+      OnVisible: |-
+        =Set(gblConfig, LookUp('PPMF | Configurations', Name = "Default"));
+        If(IsBlank(gblConfig), Set(gblConfig, Patch('PPMF | Configurations', Defaults('PPMF | Configurations'), {Name: "Default"})));
+        Concurrent(
+            ClearCollect(colEnv, FirstN('PPMF | Environments', 2000)),
+            ClearCollect(colSA, FirstN('PPMF | Service Accounts', 2000)),
+            ClearCollect(colLogs, FirstN(Sort('PPMF | Logses', 'Occurred On', SortOrder.Descending), 250))
+        )
+    Children:
+      - homeContent:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Background
+            Height: =Parent.Height - 48
+            Width: =Parent.Width - If(varNavCollapsed, 56, 232)
+            X: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - homelblPageTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.Text
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: ="Dashboard"
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =24
+            - homelblPageSub:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Health of Power Platform monitoring across your tenant"
+                  Width: =Parent.Width - 400
+                  X: =32
+                  Y: =60
+            - homebtnRefresh:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =BrandTheme.BorderStrong
+                  BorderThickness: =1
+                  Color: =BrandTheme.Text
+                  DisabledBorderColor: =BrandTheme.Disabled
+                  DisabledColor: =BrandTheme.TextDisabled
+                  DisabledFill: =BrandTheme.Disabled
+                  Fill: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverBorderColor: =BrandTheme.BorderStrong
+                  HoverColor: =BrandTheme.Text
+                  HoverFill: =BrandTheme.Neutral
+                  OnSelect: |-
+                    =Set(gblConfig, LookUp('PPMF | Configurations', Name = "Default"));
+                    If(IsBlank(gblConfig), Set(gblConfig, Patch('PPMF | Configurations', Defaults('PPMF | Configurations'), {Name: "Default"})));
+                    Concurrent(
+                        ClearCollect(colEnv, FirstN('PPMF | Environments', 2000)),
+                        ClearCollect(colSA, FirstN('PPMF | Service Accounts', 2000)),
+                        ClearCollect(colLogs, FirstN(Sort('PPMF | Logses', 'Occurred On', SortOrder.Descending), 250))
+                    );
+                    Notify("Dashboard refreshed.", NotificationType.Success, 2000)
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PressedBorderColor: =BrandTheme.BorderStrong
+                  PressedColor: =BrandTheme.Text
+                  PressedFill: =BrandTheme.NeutralPressed
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Size: =10.5
+                  Text: ="Refresh"
+                  Width: =104
+                  X: =Parent.Width - 32 - 104
+                  Y: =32
+            - homeKpi0:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =112
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =(Parent.Width - 64 - 48) / 4
+                  X: =32 + 0 * ((Parent.Width - 64 - 48) / 4 + 16)
+                  Y: =100
+                Children:
+                  - homeKpi0Circle:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =BrandTheme.PrimaryLight
+                        HoverFill: =BrandTheme.PrimaryLight
+                        PressedFill: =BrandTheme.PrimaryLight
+                        RadiusBottomLeft: =20
+                        RadiusBottomRight: =20
+                        RadiusTopLeft: =20
+                        RadiusTopRight: =20
+                        Text: =""
+                        Width: =40
+                        X: =20
+                        Y: =24
+                  - homeKpi0Icon:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =BrandTheme.Primary
+                        Height: =20
+                        Icon: =Icon.Waffle
+                        Width: =20
+                        X: =30
+                        Y: =34
+                  - homeKpi0Label:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Monitored environments"
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =20
+                  - homeKpi0Value:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =21
+                        Text: =CountIf(colEnv, Enabled = true)
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =40
+                  - homeKpi0Caption:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: ="of " & CountRows(colEnv) & " discovered"
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =76
+            - homeKpi1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =112
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =(Parent.Width - 64 - 48) / 4
+                  X: =32 + 1 * ((Parent.Width - 64 - 48) / 4 + 16)
+                  Y: =100
+                Children:
+                  - homeKpi1Circle:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =BrandTheme.PrimaryLight
+                        HoverFill: =BrandTheme.PrimaryLight
+                        PressedFill: =BrandTheme.PrimaryLight
+                        RadiusBottomLeft: =20
+                        RadiusBottomRight: =20
+                        RadiusTopLeft: =20
+                        RadiusTopRight: =20
+                        Text: =""
+                        Width: =40
+                        X: =20
+                        Y: =24
+                  - homeKpi1Icon:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =BrandTheme.Primary
+                        Height: =20
+                        Icon: =Icon.People
+                        Width: =20
+                        X: =30
+                        Y: =34
+                  - homeKpi1Label:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Service accounts"
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =20
+                  - homeKpi1Value:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =21
+                        Text: =CountIf(colSA, Enabled = true)
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =40
+                  - homeKpi1Caption:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: =CountIf(colSA, Enabled = true && !IsBlank('Password Expires On') && DateDiff(Today(), 'Password Expires On', TimeUnit.Days) <= Coalesce('Warning Days', 14)) & " expiring soon"
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =76
+            - homeKpi2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =112
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =(Parent.Width - 64 - 48) / 4
+                  X: =32 + 2 * ((Parent.Width - 64 - 48) / 4 + 16)
+                  Y: =100
+                Children:
+                  - homeKpi2Circle:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =BrandTheme.AccentLight
+                        HoverFill: =BrandTheme.AccentLight
+                        PressedFill: =BrandTheme.AccentLight
+                        RadiusBottomLeft: =20
+                        RadiusBottomRight: =20
+                        RadiusTopLeft: =20
+                        RadiusTopRight: =20
+                        Text: =""
+                        Width: =40
+                        X: =20
+                        Y: =24
+                  - homeKpi2Icon:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =BrandTheme.Accent
+                        Height: =20
+                        Icon: =Icon.Warning
+                        Width: =20
+                        X: =30
+                        Y: =34
+                  - homeKpi2Label:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Events (last 24 hours)"
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =20
+                  - homeKpi2Value:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =21
+                        Text: =CountIf(colLogs, 'Occurred On' >= DateAdd(Now(), -1, TimeUnit.Days))
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =40
+                  - homeKpi2Caption:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: =CountIf(colLogs, 'Occurred On' >= DateAdd(Now(), -1, TimeUnit.Days) && ("Error" in Text('Log Level') || "Critical" in Text('Log Level'))) & " errors"
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =76
+            - homeKpi3:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =112
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =(Parent.Width - 64 - 48) / 4
+                  X: =32 + 3 * ((Parent.Width - 64 - 48) / 4 + 16)
+                  Y: =100
+                Children:
+                  - homeKpi3Circle:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =BrandTheme.PrimaryLight
+                        HoverFill: =BrandTheme.PrimaryLight
+                        PressedFill: =BrandTheme.PrimaryLight
+                        RadiusBottomLeft: =20
+                        RadiusBottomRight: =20
+                        RadiusTopLeft: =20
+                        RadiusTopRight: =20
+                        Text: =""
+                        Width: =40
+                        X: =20
+                        Y: =24
+                  - homeKpi3Icon:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =BrandTheme.Primary
+                        Height: =20
+                        Icon: =Icon.Clock
+                        Width: =20
+                        X: =30
+                        Y: =34
+                  - homeKpi3Label:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Last inventory run"
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =20
+                  - homeKpi3Value:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =21
+                        Text: =If(IsBlank(gblConfig.'Last Inventory Run'), "Never", Text(gblConfig.'Last Inventory Run', "mmm d"))
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =40
+                  - homeKpi3Caption:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =18
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9
+                        Text: =If(IsBlank(gblConfig.'Last Inventory Run'), "Run it from Configuration", Text(gblConfig.'Last Inventory Run', "h:mm AM/PM"))
+                        Width: =Parent.Width - 92
+                        X: =76
+                        Y: =76
+            - homeActivity:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =Parent.Height - 228 - 32
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =(Parent.Width - 64 - 16) * 0.6
+                  X: =32
+                  Y: =228
+                Children:
+                  - homeActTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Recent activity"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =20
+                  - homeActSub:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Latest events written by PPMF monitoring flows"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =46
+                  - homeActDivider:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Border
+                        Height: =1
+                        Width: =Parent.Width
+                        Y: =79
+                  - homegalActivity:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AccessibleLabel: ="Recent activity"
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =Parent.Height - 88
+                        Items: =FirstN(colLogs, 50)
+                        TabIndex: '=0   '
+                        TemplateFill: =RGBA(0,0,0,0)
+                        TemplateSize: =60
+                        Width: =Parent.Width
+                        Y: =80
+                      Children:
+                        - homepilLevel:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =Switch(true, "Error" in Text(ThisItem.'Log Level') || "Critical" in Text(ThisItem.'Log Level'), BrandTheme.Accent, "Warn" in Text(ThisItem.'Log Level'), BrandTheme.WarningText, "Success" in Text(ThisItem.'Log Level'), BrandTheme.SuccessText, BrandTheme.Primary)
+                              Fill: =Switch(true, "Error" in Text(ThisItem.'Log Level') || "Critical" in Text(ThisItem.'Log Level'), BrandTheme.AccentLight, "Warn" in Text(ThisItem.'Log Level'), BrandTheme.WarningLight, "Success" in Text(ThisItem.'Log Level'), BrandTheme.SuccessLight, BrandTheme.PrimaryLight)
+                              Font: =BrandTheme.FontBody
+                              Height: =22
+                              HoverColor: =Switch(true, "Error" in Text(ThisItem.'Log Level') || "Critical" in Text(ThisItem.'Log Level'), BrandTheme.Accent, "Warn" in Text(ThisItem.'Log Level'), BrandTheme.WarningText, "Success" in Text(ThisItem.'Log Level'), BrandTheme.SuccessText, BrandTheme.Primary)
+                              HoverFill: =Switch(true, "Error" in Text(ThisItem.'Log Level') || "Critical" in Text(ThisItem.'Log Level'), BrandTheme.AccentLight, "Warn" in Text(ThisItem.'Log Level'), BrandTheme.WarningLight, "Success" in Text(ThisItem.'Log Level'), BrandTheme.SuccessLight, BrandTheme.PrimaryLight)
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              PressedColor: =Switch(true, "Error" in Text(ThisItem.'Log Level') || "Critical" in Text(ThisItem.'Log Level'), BrandTheme.Accent, "Warn" in Text(ThisItem.'Log Level'), BrandTheme.WarningText, "Success" in Text(ThisItem.'Log Level'), BrandTheme.SuccessText, BrandTheme.Primary)
+                              PressedFill: =Switch(true, "Error" in Text(ThisItem.'Log Level') || "Critical" in Text(ThisItem.'Log Level'), BrandTheme.AccentLight, "Warn" in Text(ThisItem.'Log Level'), BrandTheme.WarningLight, "Success" in Text(ThisItem.'Log Level'), BrandTheme.SuccessLight, BrandTheme.PrimaryLight)
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              Size: =9
+                              Text: =Coalesce(Text(ThisItem.'Log Level'), "Info")
+                              Width: =72
+                              X: =24
+                              Y: =19
+                        - homelblActSummary:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              FontWeight: =FontWeight.Semibold
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10.5
+                              Text: =Coalesce(ThisItem.'Summary Message', ThisItem.Log)
+                              Width: =Parent.TemplateWidth - 112 - 160
+                              Wrap: =false
+                              X: =112
+                              Y: =10
+                        - homelblActMeta:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Font: =BrandTheme.FontBody
+                              Height: =18
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: |-
+                                =Concat(Filter(Table({v: ThisItem.'Component Name'}, {v: ThisItem.'Environment Name'}, {v: ThisItem.'Solution Name'}), !IsBlank(v)), v, "  ·  ")
+                              Width: =Parent.TemplateWidth - 112 - 160
+                              Wrap: =false
+                              X: =112
+                              Y: =32
+                        - homelblActTime:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =BrandTheme.TextSecondary
+                              Font: =BrandTheme.FontBody
+                              Height: =60
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =Text(ThisItem.'Occurred On', "mmm d, h:mm AM/PM")
+                              Width: =136
+                              X: =Parent.TemplateWidth - 24 - 136
+                        - homerecActSep:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =BrandTheme.Border
+                              Height: =1
+                              Width: =Parent.TemplateWidth - 48
+                              X: =24
+                              Y: =59
+                  - homelblActEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: ="No activity yet. Events appear here after the monitoring flows run."
+                        Visible: =IsEmpty(colLogs)
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =100
+            - homeSetup:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =268
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =Parent.Width - 64 - 16 - (Parent.Width - 64 - 16) * 0.6
+                  X: =32 + (Parent.Width - 64 - 16) * 0.6 + 16
+                  Y: =228
+                Children:
+                  - homeSetupTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Setup checklist"
+                        Width: =Parent.Width - 120
+                        X: =24
+                        Y: =20
+                  - homeSetupCount:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: |-
+                          =CountIf(Table({Label: "Alert recipients configured", Done: !IsBlank(gblConfig.'Admin Emails'), Key: "config"}, {Label: "App registration connected", Done: !IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), Key: "app"}, {Label: "Environment inventory run", Done: !IsBlank(gblConfig.'Last Inventory Run'), Key: "config"}, {Label: "Service accounts registered", Done: !IsEmpty(colSA), Key: "sa"}), Done) & " of 4 complete"
+                        Width: =120
+                        X: =Parent.Width - 24 - 120
+                        Y: =20
+                  - homeSetupTrack:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Neutral
+                        Height: =4
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =54
+                  - homeSetupFill:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.SuccessText
+                        Height: =4
+                        Width: |-
+                          =(Parent.Width - 48) * CountIf(Table({Label: "Alert recipients configured", Done: !IsBlank(gblConfig.'Admin Emails'), Key: "config"}, {Label: "App registration connected", Done: !IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), Key: "app"}, {Label: "Environment inventory run", Done: !IsBlank(gblConfig.'Last Inventory Run'), Key: "config"}, {Label: "Service accounts registered", Done: !IsEmpty(colSA), Key: "sa"}), Done) / 4
+                        X: =24
+                        Y: =54
+                  - homegalSetup:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AccessibleLabel: ="Setup checklist"
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =192
+                        Items: |-
+                          =Table({Label: "Alert recipients configured", Done: !IsBlank(gblConfig.'Admin Emails'), Key: "config"}, {Label: "App registration connected", Done: !IsBlank(gblConfig.'App Client ID') && !IsBlank(gblConfig.'Tenant ID'), Key: "app"}, {Label: "Environment inventory run", Done: !IsBlank(gblConfig.'Last Inventory Run'), Key: "config"}, {Label: "Service accounts registered", Done: !IsEmpty(colSA), Key: "sa"})
+                        OnSelect: =Switch(ThisItem.Key, "config", Navigate(scrConfiguration, ScreenTransition.None), "app", Navigate(scrAppRegistration, ScreenTransition.None), "sa", Navigate(scrServiceAccounts, ScreenTransition.None))
+                        ShowScrollbar: =false
+                        TabIndex: '=0   '
+                        TemplateFill: =RGBA(0,0,0,0)
+                        TemplateSize: =48
+                        Width: =Parent.Width
+                        Y: =70
+                      Children:
+                        - homebtnSetupDot:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =BrandTheme.BorderStrong
+                              BorderThickness: =If(ThisItem.Done, 0, 2)
+                              DisabledFill: =Self.Fill
+                              DisplayMode: =DisplayMode.View
+                              Fill: =If(ThisItem.Done, BrandTheme.SuccessText, BrandTheme.White)
+                              Height: =20
+                              HoverFill: =If(ThisItem.Done, BrandTheme.SuccessText, BrandTheme.White)
+                              PressedFill: =If(ThisItem.Done, BrandTheme.SuccessText, BrandTheme.White)
+                              Text: =""
+                              Width: =20
+                              X: =24
+                              Y: =14
+                        - homeicoSetupCheck:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              Color: =BrandTheme.White
+                              Height: =12
+                              Icon: =Icon.Check
+                              Visible: =ThisItem.Done
+                              Width: =12
+                              X: =28
+                              Y: =18
+                        - homelblSetupItem:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =If(ThisItem.Done, BrandTheme.TextSecondary, BrandTheme.Text)
+                              Font: =BrandTheme.FontBody
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10.5
+                              Text: =ThisItem.Label
+                              Width: =Parent.TemplateWidth - 56 - 48
+                              X: =56
+                              Y: =4
+                        - homeicoSetupGo:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Height: =12
+                              Icon: =Icon.ChevronRight
+                              Width: =12
+                              X: =Parent.TemplateWidth - 40
+                              Y: =18
+                        - homebtnSetupRow:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =BrandTheme.Primary
+                              FocusedBorderThickness: =2
+                              HoverFill: =RGBA(0, 40, 104, 0.06)
+                              OnSelect: =Select(Parent)
+                              PressedFill: =RGBA(0, 40, 104, 0.12)
+                              RadiusBottomLeft: =4
+                              RadiusBottomRight: =4
+                              RadiusTopLeft: =4
+                              RadiusTopRight: =4
+                              Text: =""
+                              Tooltip: =ThisItem.Label
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =4
+            - homePw:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =BrandTheme.Border
+                  BorderThickness: =1
+                  Fill: =BrandTheme.White
+                  Height: =Parent.Height - 228 - 32 - 268 - 16
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =Parent.Width - 64 - 16 - (Parent.Width - 64 - 16) * 0.6
+                  X: =32 + (Parent.Width - 64 - 16) * 0.6 + 16
+                  Y: =228 + 268 + 16
+                Children:
+                  - homePwTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.Text
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Password expirations"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =20
+                  - homePwSub:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.75
+                        Text: ="Monitored service accounts, soonest first"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =46
+                  - homePwDivider:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Border
+                        Height: =1
+                        Width: =Parent.Width
+                        Y: =79
+                  - homegalPw:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AccessibleLabel: ="Password expirations"
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =Parent.Height - 88
+                        Items: =Sort(Filter(colSA, Enabled = true), 'Password Expires On', SortOrder.Ascending)
+                        TabIndex: '=0   '
+                        TemplateFill: =RGBA(0,0,0,0)
+                        TemplateSize: =56
+                        Width: =Parent.Width
+                        Y: =80
+                      Children:
+                        - homelblPwName:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.Text
+                              Font: =BrandTheme.FontBody
+                              FontWeight: =FontWeight.Semibold
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10.5
+                              Text: =ThisItem.'Account Name'
+                              Width: =Parent.TemplateWidth - 48 - 112
+                              X: =24
+                              Y: =8
+                        - homelblPwUpn:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =BrandTheme.TextSecondary
+                              Font: =BrandTheme.FontBody
+                              Height: =18
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =ThisItem.'User Principal Name'
+                              Width: =Parent.TemplateWidth - 48 - 112
+                              X: =24
+                              Y: =30
+                        - homepilPw:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =Switch(true, IsBlank(ThisItem.'Password Expires On'), BrandTheme.TextSecondary, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) < 0, BrandTheme.Accent, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) <= Coalesce(ThisItem.'Warning Days', 14), BrandTheme.WarningText, BrandTheme.SuccessText)
+                              Fill: =Switch(true, IsBlank(ThisItem.'Password Expires On'), BrandTheme.Neutral, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) < 0, BrandTheme.AccentLight, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) <= Coalesce(ThisItem.'Warning Days', 14), BrandTheme.WarningLight, BrandTheme.SuccessLight)
+                              Font: =BrandTheme.FontBody
+                              Height: =22
+                              HoverColor: =Switch(true, IsBlank(ThisItem.'Password Expires On'), BrandTheme.TextSecondary, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) < 0, BrandTheme.Accent, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) <= Coalesce(ThisItem.'Warning Days', 14), BrandTheme.WarningText, BrandTheme.SuccessText)
+                              HoverFill: =Switch(true, IsBlank(ThisItem.'Password Expires On'), BrandTheme.Neutral, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) < 0, BrandTheme.AccentLight, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) <= Coalesce(ThisItem.'Warning Days', 14), BrandTheme.WarningLight, BrandTheme.SuccessLight)
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              PressedColor: =Switch(true, IsBlank(ThisItem.'Password Expires On'), BrandTheme.TextSecondary, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) < 0, BrandTheme.Accent, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) <= Coalesce(ThisItem.'Warning Days', 14), BrandTheme.WarningText, BrandTheme.SuccessText)
+                              PressedFill: =Switch(true, IsBlank(ThisItem.'Password Expires On'), BrandTheme.Neutral, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) < 0, BrandTheme.AccentLight, !IsBlank(ThisItem.'Password Expires On') && DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) <= Coalesce(ThisItem.'Warning Days', 14), BrandTheme.WarningLight, BrandTheme.SuccessLight)
+                              RadiusBottomLeft: =11
+                              RadiusBottomRight: =11
+                              RadiusTopLeft: =11
+                              RadiusTopRight: =11
+                              Size: =9
+                              Text: =If(IsBlank(ThisItem.'Password Expires On'), "Not checked", If(DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) < 0, "Expired", If(DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) = 0, "Expires today", DateDiff(Today(), ThisItem.'Password Expires On', TimeUnit.Days) & " days")))
+                              Width: =104
+                              X: =Parent.TemplateWidth - 24 - 104
+                              Y: =17
+                        - homerecPwSep:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =BrandTheme.Border
+                              Height: =1
+                              Width: =Parent.TemplateWidth - 48
+                              X: =24
+                              Y: =55
+                  - homelblPwEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =BrandTheme.TextSecondary
+                        Font: =BrandTheme.FontBody
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: ="No service accounts are being monitored."
+                        Visible: =IsEmpty(Filter(colSA, Enabled = true))
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =100
+      - homeNav:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.White
+            Height: =Parent.Height - 48
+            Width: =If(varNavCollapsed, 56, 232)
+            Y: =48
+          Children:
+            - homegalNav:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Navigation"
+                  Fill: =RGBA(0,0,0,0)
+                  Height: =264
+                  Items: |-
+                    =Table({Key: "home", Label: "Home", Icon: Icon.Home}, {Key: "config", Label: "Configuration", Icon: Icon.Settings}, {Key: "sa", Label: "Service accounts", Icon: Icon.People}, {Key: "apps", Label: "App registrations", Icon: Icon.DetailList}, {Key: "subs", Label: "Subscriptions", Icon: Icon.Bell})
+                  OnSelect: =Switch(ThisItem.Key, "home", Navigate(scrHome, ScreenTransition.None), "config", Navigate(scrConfiguration, ScreenTransition.None), "sa", Navigate(scrServiceAccounts, ScreenTransition.None), "apps", Navigate(scrMonitoredApps, ScreenTransition.None), "subs", Navigate(scrSubscriptions, ScreenTransition.None), "app", Navigate(scrAppRegistration, ScreenTransition.None))
+                  ShowScrollbar: =false
+                  TabIndex: '=0   '
+                  TemplateFill: =RGBA(0,0,0,0)
+                  TemplateSize: =44
+                  Width: =Parent.Width - 1
+                  Y: =12
+                Children:
+                  - homebtnNavBg:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        DisabledFill: =Self.Fill
+                        DisplayMode: =DisplayMode.View
+                        Fill: =If(ThisItem.Key = "home", BrandTheme.PrimaryLight, RGBA(0,0,0,0))
+                        HoverFill: =Self.Fill
+                        PressedFill: =Self.Fill
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+                  - homerecNavSel:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =BrandTheme.Accent
+                        Height: =20
+                        Visible: =ThisItem.Key = "home"
+                        Width: =3
+                        X: =8
+                        Y: =12
+                  - homeicoNav:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =If(ThisItem.Key = "home", BrandTheme.Primary, BrandTheme.TextSecondary)
+                        Height: =20
+                        Icon: =ThisItem.Icon
+                        Width: =20
+                        X: =20
+                        Y: =12
+                  - homelblNav:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.Key = "home", BrandTheme.Primary, BrandTheme.Text)
+                        Font: =BrandTheme.FontBody
+                        FontWeight: =If(ThisItem.Key = "home", FontWeight.Semibold, FontWeight.Normal)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10.5
+                        Text: =ThisItem.Label
+                        Visible: =!varNavCollapsed
+                        Width: =Parent.TemplateWidth - 68
+                        X: =52
+                        Y: =2
+                  - homebtnNavItem:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =RGBA(0,0,0,0)
+                        FocusedBorderColor: =BrandTheme.Primary
+                        FocusedBorderThickness: =2
+                        HoverFill: =RGBA(0, 40, 104, 0.06)
+                        OnSelect: =Select(Parent)
+                        PressedFill: =RGBA(0, 40, 104, 0.12)
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: =""
+                        Tooltip: =ThisItem.Label
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =2
+            - homerecNavDivider:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Border
+                  Height: =Parent.Height
+                  Width: =1
+                  X: =Parent.Width - 1
+            - homelblVersion:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.TextSecondary
+                  Font: =BrandTheme.FontBody
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =9
+                  Text: ="PPMF v1.1.0"
+                  Visible: =!varNavCollapsed
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =Parent.Height - 40
+      - homeTopBar:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =BrandTheme.Border
+            Fill: =BrandTheme.Primary
+            Height: =48
+            Width: =Parent.Width
+          Children:
+            - homeicoMenu:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Toggle navigation"
+                  Color: =BrandTheme.White
+                  FocusedBorderColor: =BrandTheme.Primary
+                  Height: =20
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(varNavCollapsed, !varNavCollapsed)
+                  TabIndex: =0
+                  Tooltip: ="Collapse or expand navigation"
+                  Width: =20
+                  X: =18
+                  Y: =14
+            - homelblBrand:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  FontWeight: =FontWeight.Bold
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="PPMF"
+                  Width: =52
+                  X: =56
+            - homerecBrandSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorFade(BrandTheme.White, 60%)
+                  Height: =16
+                  Width: =1
+                  X: =110
+                  Y: =16
+            - homelblProduct:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorFade(BrandTheme.White, 10%)
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Power Platform Monitoring Framework"
+                  Width: =360
+                  X: =122
+            - homelblUser:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =BrandTheme.White
+                  Font: =BrandTheme.FontBody
+                  Height: =48
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: =User().FullName
+                  Width: =280
+                  X: =Parent.Width - 64 - 280
+            - homebtnAvatar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =BrandTheme.White
+                  Fill: =BrandTheme.Accent
+                  Font: =BrandTheme.FontBody
+                  Height: =32
+                  HoverColor: =BrandTheme.White
+                  HoverFill: =BrandTheme.Accent
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PressedColor: =BrandTheme.White
+                  PressedFill: =BrandTheme.Accent
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =9
+                  Text: =Upper(Left(User().FullName, 1) & Mid(User().FullName, Find(" ", User().FullName & " ") + 1, 1))
+                  Width: =32
+                  X: =Parent.Width - 52
+                  Y: =8
+            - homerecTopAccent:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =BrandTheme.Accent
+                  Height: =3
+                  Width: =Parent.Width
+                  Y: =45
