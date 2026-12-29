@@ -9,7 +9,7 @@ Open an [issue](https://github.com/manjugundala/PPMF/issues) with:
 - your solution version.
 
 ## Change the solution
-1. Download `PPMF_<version>.zip` (unmanaged) from [Releases](https://github.com/manjugundala/PPMF/releases/latest) and import it into a **development** environment.
+1. Download `PPMF_<version>_unmanaged.zip` from [Releases](https://github.com/manjugundala/PPMF/releases/latest) and import it into a **development** environment.
 2. Make your changes inside the **Power Platform Monitoring Framework** solution.
 3. Follow the existing patterns:
    - Try/Catch scopes with logging to **PPMF | Logs**; truncate log values to 500 characters.

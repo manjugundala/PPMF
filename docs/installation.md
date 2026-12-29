@@ -48,7 +48,7 @@ for both **Base Resource URL** and **Microsoft Entra ID Resource URI**.
 
 ## Install the unmanaged solution (for contributors)
 
-Import `PPMF_1_1_0_0.zip` from the same release the same way if you want to change the solution.
+Import `PPMF_1_1_0_0_unmanaged.zip` from the same release the same way if you want to change the solution.
 Use a development environment, not production.
 
 ## Post-install checklist
