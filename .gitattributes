@@ -1,0 +1,6 @@
+# GitHub reads .fx as HLSL (graphics shaders). Here .fx files hold Power Fx,
+# which GitHub does not list as a language, so keep them out of the statistics.
+*.fx linguist-language=Text -linguist-detectable
+
+# Count the canvas app source files, which are YAML.
+*.pa.yaml linguist-detectable
