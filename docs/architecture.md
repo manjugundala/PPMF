@@ -45,6 +45,20 @@ flowchart TB
     F2 -.-> R1 & R2 & R3
     F3 -.-> R1 & R3
     F4 -.-> R1 & R3 & R5
+
+    classDef app fill:#002868,stroke:#5B8DEF,color:#FFFFFF,stroke-width:2px
+    classDef flow fill:#2563EB,stroke:#1E3FA8,color:#FFFFFF,stroke-width:2px
+    classDef table fill:#FFD166,stroke:#C98A00,color:#1D2124,stroke-width:2px
+    classDef service fill:#6D3FC0,stroke:#4A2A86,color:#FFFFFF,stroke-width:2px
+    class A1 app
+    class F1,F2,F3,F4 flow
+    class T1,T2,T3,T4,T5,T6,T7,T8 table
+    class R1,R2,R3,R4,R5 service
+    linkStyle default stroke:#7A869A,stroke-width:2px
+    style Solution fill:#F5F7FA,stroke:#002868,color:#1D2124
+    style Tables fill:#FFF7DF,stroke:#C98A00,color:#1D2124
+    style Flows fill:#E4EDFF,stroke:#2563EB,color:#1D2124
+    style Refs fill:#EFE7FC,stroke:#6D3FC0,color:#1D2124
 ```
 
 | Component | Type | Purpose |
@@ -72,14 +86,20 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     autonumber
-    participant S as Scheduler (daily)
-    participant F as Detect Broken Connections
-    participant C as PPMF | Configuration
-    participant E as PPMF | Environments
-    participant PA as Power Apps for Admins
-    participant D as Environment Dataverse
-    participant O as Office 365 Outlook
-    participant L as PPMF | Logs
+    box rgba(37, 99, 235, 0.25) Flow
+        participant S as Scheduler (daily)
+        participant F as Detect Broken Connections
+    end
+    box rgba(255, 179, 0, 0.28) PPMF tables
+        participant C as PPMF | Configuration
+        participant E as PPMF | Environments
+        participant L as PPMF | Logs
+    end
+    box rgba(109, 63, 192, 0.25) Microsoft services
+        participant PA as Power Apps for Admins
+        participant D as Environment Dataverse
+        participant O as Office 365 Outlook
+    end
 
     S->>F: Recurrence trigger
     F->>C: Read "Default" row (admin emails)
@@ -128,6 +148,18 @@ flowchart LR
     BC --> CR --> WF
     BC --> WF
     BC --> AP
+
+    classDef bad fill:#C2410C,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+    classDef service fill:#6D3FC0,stroke:#4A2A86,color:#FFFFFF,stroke-width:2px
+    classDef flow fill:#2563EB,stroke:#1E3FA8,color:#FFFFFF,stroke-width:2px
+    classDef app fill:#002868,stroke:#5B8DEF,color:#FFFFFF,stroke-width:2px
+    class BC bad
+    class CR service
+    class WF flow
+    class AP app
+    linkStyle default stroke:#7A869A,stroke-width:2px
+    style Flows fill:#E4EDFF,stroke:#2563EB,color:#1D2124
+    style Apps fill:#E6EAF2,stroke:#002868,color:#1D2124
 ```
 
 - **Flows (exact match).** Cloud flows store their connections in the `clientdata`
@@ -152,6 +184,18 @@ flowchart TB
     FF --> LG["Write Error row to PPMF | Logs<br/>(step, code, message, run link)"]
     LG --> AL["Alert admin recipients"]
     AL --> TR["Terminate: Failed"]
+
+    classDef flow fill:#2563EB,stroke:#1E3FA8,color:#FFFFFF,stroke-width:2px
+    classDef good fill:#107C10,stroke:#0A520A,color:#FFFFFF,stroke-width:2px
+    classDef bad fill:#C2410C,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+    classDef table fill:#FFD166,stroke:#C98A00,color:#1D2124,stroke-width:2px
+    classDef person fill:#BF0D3E,stroke:#8A0A2D,color:#FFFFFF,stroke-width:2px
+    class T,FF flow
+    class OK good
+    class CA,TR bad
+    class LG table
+    class AL person
+    linkStyle default stroke:#7A869A,stroke-width:2px
 ```
 
 - **Per-environment isolation.** The environment loop has its own Try/Catch. One
@@ -175,6 +219,16 @@ flowchart LR
     P -->|"validated, no duplicates"| TB[("PPMF tables")]
     S --> M["Monitoring flows"]
     M -->|"on / off"| WF[("Dataverse Processes table")]
+
+    classDef person fill:#BF0D3E,stroke:#8A0A2D,color:#FFFFFF,stroke-width:2px
+    classDef app fill:#002868,stroke:#5B8DEF,color:#FFFFFF,stroke-width:2px
+    classDef flow fill:#2563EB,stroke:#1E3FA8,color:#FFFFFF,stroke-width:2px
+    classDef table fill:#FFD166,stroke:#C98A00,color:#1D2124,stroke-width:2px
+    class U person
+    class S,P,M app
+    class INV flow
+    class CFG,ENV,TB,WF table
+    linkStyle default stroke:#7A869A,stroke-width:2px
 ```
 
 The app uses a single global theme record (`BrandTheme`, set in `App.OnStart`) in

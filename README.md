@@ -81,7 +81,21 @@ flowchart TB
     DET -->|"summary"| ADM(["Admin recipients"])
     DET -->|"every run"| LOG[("Logs")]
     INV -.->|"errors"| LOG
+
+    classDef person fill:#BF0D3E,stroke:#8A0A2D,color:#FFFFFF,stroke-width:2px
+    classDef app fill:#002868,stroke:#5B8DEF,color:#FFFFFF,stroke-width:2px
+    classDef flow fill:#2563EB,stroke:#1E3FA8,color:#FFFFFF,stroke-width:2px
+    classDef table fill:#FFD166,stroke:#C98A00,color:#1D2124,stroke-width:2px
+    classDef service fill:#6D3FC0,stroke:#4A2A86,color:#FFFFFF,stroke-width:2px
+    class ADMIN,OWN,ADM person
+    class APP app
+    class INV,DET,EXP flow
+    class CFG,ENV,REG,LOG table
+    class GRAPH,API,EDV service
+    linkStyle default stroke:#7A869A,stroke-width:2px
 ```
+
+🟥 People · 🟦 App (navy) and flows (blue) · 🟨 Dataverse tables · 🟪 Microsoft services
 
 A deeper walkthrough, with sequence and data-model diagrams, is in
 [docs/architecture.md](docs/architecture.md).

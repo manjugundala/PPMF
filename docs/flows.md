@@ -36,6 +36,18 @@ flowchart TB
     R --> S["One email per owner"]
     S --> T["Log Warning + findings"]
     Q -- No --> U["Log Info: no issues"]
+
+    classDef table fill:#FFD166,stroke:#C98A00,color:#1D2124,stroke-width:2px
+    classDef service fill:#6D3FC0,stroke:#4A2A86,color:#FFFFFF,stroke-width:2px
+    classDef flow fill:#2563EB,stroke:#1E3FA8,color:#FFFFFF,stroke-width:2px
+    classDef choice fill:#0F766E,stroke:#0A4F4A,color:#FFFFFF,stroke-width:2px
+    classDef person fill:#BF0D3E,stroke:#8A0A2D,color:#FFFFFF,stroke-width:2px
+    class B,C,T,U table
+    class E,H,M service
+    class A,F,J,K,N,O,P flow
+    class D,G,I,L,Q choice
+    class R,S person
+    linkStyle default stroke:#7A869A,stroke-width:2px
 ```
 
 ### What counts as "broken"
@@ -73,6 +85,20 @@ flowchart LR
     F --> B
     B -->|done| G["Respond: Succeeded"]
     B -.->|failure| H["Log Error → Respond: Failed → Terminate"]
+
+    classDef service fill:#6D3FC0,stroke:#4A2A86,color:#FFFFFF,stroke-width:2px
+    classDef choice fill:#0F766E,stroke:#0A4F4A,color:#FFFFFF,stroke-width:2px
+    classDef flow fill:#2563EB,stroke:#1E3FA8,color:#FFFFFF,stroke-width:2px
+    classDef table fill:#FFD166,stroke:#C98A00,color:#1D2124,stroke-width:2px
+    classDef good fill:#107C10,stroke:#0A520A,color:#FFFFFF,stroke-width:2px
+    classDef bad fill:#C2410C,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+    class A service
+    class B,D choice
+    class C flow
+    class E,F table
+    class G good
+    class H bad
+    linkStyle default stroke:#7A869A,stroke-width:2px
 ```
 
 It also stores each environment's visible solutions, which the Subscriptions page lists.
