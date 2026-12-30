@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/Power%20Platform-Dataverse-002868">
   <img alt="Solution" src="https://img.shields.io/badge/solution-PPMF%201.1.0.0-BF0D3E">
-  <a href="https://github.com/manjugundala/PPMF/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-latest%20release-BF0D3E"></a>
+  <a href="solution/"><img alt="Download" src="https://img.shields.io/badge/download-solution%201.1.0.0-BF0D3E"></a>
   <img alt="License" src="https://img.shields.io/badge/license-MIT-002868">
 </p>
 
@@ -88,8 +88,8 @@ A deeper walkthrough, with sequence and data-model diagrams, is in
 
 ## Quick start
 
-1. **Install:** download `PPMF_1_1_0_0_managed.zip` from the
-   [latest release](https://github.com/manjugundala/PPMF/releases/latest), import it into a monitoring
+1. **Install:** download
+   [`PPMF_1_1_0_0_managed.zip`](solution/PPMF_1_1_0_0_managed.zip), import it into a monitoring
    environment, and choose a connection for each connection reference when prompted. → [docs/installation.md](docs/installation.md)
 2. **Configure:** open **PPMF - Configuration App**, enter the admin email addresses,
    and click **Run inventory now**. → [docs/configuration.md](docs/configuration.md)
@@ -118,7 +118,7 @@ A deeper walkthrough, with sequence and data-model diagrams, is in
 
 ```
 PPMF/
-├── solution/                 Which package to download (the zips are in Releases)
+├── solution/                 Solution packages to install (managed + unmanaged)
 ├── src/                      Readable source extracted from the unmanaged solution
 ├── docs/                     Documentation and diagrams
 ├── power-apps/theme/         Reusable Power Apps theme (BrandTheme)

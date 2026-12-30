@@ -10,4 +10,4 @@ Readable source of the unmanaged solution, version **1.1.0.0**. Use it to review
 
 These files were extracted from the exported zip. They are not in `pac solution unpack` layout,
 so they can't be packed back into a solution. To install or change PPMF, use the packages in
-[Releases](https://github.com/manjugundala/PPMF/releases/latest).
+[`solution/`](../solution/).

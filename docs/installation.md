@@ -35,7 +35,7 @@ for both **Base Resource URL** and **Microsoft Entra ID Resource URI**.
 
 ## Install the managed solution (recommended)
 
-1. Download `PPMF_1_1_0_0_managed.zip` from the [latest release](https://github.com/manjugundala/PPMF/releases/latest).
+1. Download [`PPMF_1_1_0_0_managed.zip`](../solution/PPMF_1_1_0_0_managed.zip).
 2. Go to [make.powerapps.com](https://make.powerapps.com), select the monitoring environment,
    then **Solutions → Import solution**.
 3. Browse to the zip and click **Next**.
@@ -48,7 +48,7 @@ for both **Base Resource URL** and **Microsoft Entra ID Resource URI**.
 
 ## Install the unmanaged solution (for contributors)
 
-Import `PPMF_1_1_0_0_unmanaged.zip` from the same release the same way if you want to change the solution.
+Import [`PPMF_1_1_0_0_unmanaged.zip`](../solution/PPMF_1_1_0_0_unmanaged.zip) the same way if you want to change the solution.
 Use a development environment, not production.
 
 ## Post-install checklist
