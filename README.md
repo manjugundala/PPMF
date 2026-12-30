@@ -57,6 +57,22 @@ organization can install it as a single solution, with no servers or custom code
 
 For what comes next, see [docs/roadmap.md](docs/roadmap.md).
 
+## Screenshots
+
+**Dashboard:** monitoring health, recent events and setup progress on one page.
+
+![PPMF dashboard](docs/images/home.png)
+
+| Configuration | Monitoring flows |
+|---|---|
+| ![Configuration page with alert recipients and environments](docs/images/configuration-app.png) | ![Monitoring flows page with on and off switches](docs/images/monitoring-flows.png) |
+| **Service accounts** | **App registrations** |
+| ![Service accounts page](docs/images/service-accounts.png) | ![Add app registration form](docs/images/app-registrations.png) |
+| **Subscriptions (preview)** | |
+| ![Add subscription form](docs/images/subscriptions.png) | |
+
+Names, email addresses and environment details are covered.
+
 ## How it works
 
 ```mermaid

@@ -48,6 +48,8 @@ Use the search box to filter by name or environment ID.
 
 ## Service accounts
 
+![Service accounts page](images/service-accounts.png)
+
 Add the accounts whose passwords PPMF should watch.
 
 | Field | Notes |
@@ -60,11 +62,15 @@ Add the accounts whose passwords PPMF should watch.
 
 ## App registrations
 
+![Add app registration form](images/app-registrations.png)
+
 Add the Microsoft Entra app registrations whose client secrets and certificates PPMF should
 watch. Enter the application (client) ID and at least one owner email. The same client ID can't
 be added twice. PPMF reads expiry dates only. **Never enter a secret value in PPMF.**
 
 ## Subscriptions (preview)
+
+![Add subscription form](images/subscriptions.png)
 
 Choose a solution and the people who should hear about failures in it. Solutions come from the
 last inventory, and each person is saved as a separate subscription.
